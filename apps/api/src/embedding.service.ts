@@ -4,7 +4,7 @@ import { APICallError, LoadAPIKeyError, embed } from 'ai';
 
 // Documents and queries must be embedded by the same model, or their vectors cannot be compared.
 // Its 1536 dimensions are also fixed by the vector(1536) column in schema.prisma.
-const EMBEDDING_MODEL = 'text-embedding-3-small';
+export const EMBEDDING_MODEL = 'text-embedding-3-small';
 
 @Injectable()
 export class EmbeddingService {
