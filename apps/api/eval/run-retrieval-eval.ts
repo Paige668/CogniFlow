@@ -4,7 +4,7 @@
  * Usage, from apps/api with Docker running and OPENAI_API_KEY in apps/api/.env:
  *   npm run eval:retrieval -- <label>
  *
- * 1. Points DATABASE_URL at a separate database, cogniflow_eval, and applies the migrations there,
+ * 1. Connects to a separate database, cogniflow_eval, and applies the migrations there,
  *    so the development data is never touched.
  * 2. Stores every file in eval/docs/ as a document of the user 'eval-user' and runs the real worker
  *    code (DocumentsProcessor.process) on it, without Redis.
@@ -17,12 +17,10 @@
  * takes the 3 most similar. Taking the 3 most similar first and then dropping those at or below
  * the cut-off gives the same rows, so any cut-off can be applied afterwards to the saved top 3.
  */
-import { execSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Logger } from '@nestjs/common';
 import type { Job } from 'bullmq';
-import { PrismaService } from '../src/prisma.service';
 import { EMBEDDING_MODEL, EmbeddingService } from '../src/embedding.service';
 import { FeatureFlagsService } from '../src/feature-flags.service';
 import { AgentService, MIN_SIMILARITY } from '../src/documents/agent.service';
@@ -30,8 +28,8 @@ import {
   DocumentsProcessor,
   type ProcessDocumentJob,
 } from '../src/documents/documents.processor';
+import { connectToSeparateDatabase } from '../test/separate-database';
 
-const API_DIR = join(__dirname, '..');
 const DOCS_DIR = join(__dirname, 'docs');
 const RESULTS_DIR = join(__dirname, 'results');
 const EVAL_USER = 'eval-user';
@@ -165,14 +163,8 @@ async function main() {
   const label = process.argv[2];
   if (!label) throw new Error('Usage: npm run eval:retrieval -- <label>');
 
-  process.loadEnvFile(join(API_DIR, '.env'));
-  const url = new URL(process.env.DATABASE_URL ?? '');
-  url.pathname = '/cogniflow_eval';
-  process.env.DATABASE_URL = url.toString();
-  execSync('npx prisma migrate deploy', { cwd: API_DIR, stdio: 'inherit' });
-
   Logger.overrideLogger(['error', 'warn']);
-  const prisma = new PrismaService();
+  const prisma = await connectToSeparateDatabase('cogniflow_eval');
   const embeddings = new EmbeddingService();
   const processor = new DocumentsProcessor(prisma, embeddings);
   const agent = new AgentService(prisma, embeddings, new FeatureFlagsService());
