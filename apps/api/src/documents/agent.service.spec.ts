@@ -1,6 +1,6 @@
 import { Test } from '@nestjs/testing';
 import type { Tool } from 'ai';
-import { AgentService } from './agent.service';
+import { AgentService, MIN_SIMILARITY } from './agent.service';
 import { PrismaService } from '../prisma.service';
 import { EmbeddingService } from '../embedding.service';
 import { FeatureFlagsService } from '../feature-flags.service';
@@ -41,7 +41,7 @@ describe('AgentService search tool', () => {
       string,
       ...unknown[],
     ];
-    expect(params).toEqual(['[0.6,0.8]', 'user_a', 0.5]);
+    expect(params).toEqual(['[0.6,0.8]', 'user_a', MIN_SIMILARITY]);
     expect(sql).toContain('"userId" = $2');
   });
 

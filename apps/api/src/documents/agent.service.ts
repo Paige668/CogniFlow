@@ -15,8 +15,12 @@ import { PrismaService } from '../prisma.service';
 import { EmbeddingService } from '../embedding.service';
 import { FeatureFlagsService } from '../feature-flags.service';
 
-// Results at or below this cosine similarity are not returned to the model.
-export const MIN_SIMILARITY = 0.5;
+// Chunks at or below this cosine similarity are not returned to the model. Chosen with
+// `npm run eval:threshold -- chunked-0.5` on the 15 tune questions of eval/questions.json
+// (text-embedding-3-small, 800/200 chunks). It was the only best value there, set by one
+// unanswerable and one answerable question, so it is a rough setting; re-tune if the
+// embedding model or chunk size changes.
+export const MIN_SIMILARITY = 0.47;
 
 // One row of the similarity search in searchKnowledgeBase.
 interface SearchRow {
