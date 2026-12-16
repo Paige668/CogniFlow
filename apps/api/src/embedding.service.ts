@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { openai } from '@ai-sdk/openai';
-import { APICallError, LoadAPIKeyError, embed } from 'ai';
+import { APICallError, LoadAPIKeyError, embed, embedMany } from 'ai';
 
 // Documents and queries must be embedded by the same model, or their vectors cannot be compared.
 // Its 1536 dimensions are also fixed by the vector(1536) column in schema.prisma.
@@ -19,6 +19,22 @@ export class EmbeddingService {
       maxRetries: options.maxRetries,
     });
     return embedding;
+  }
+
+  /**
+   * Embeds several texts and returns their vectors in the same order. The SDK sends them in as few
+   * requests as the provider allows (up to 2048 texts per request for OpenAI).
+   */
+  async embedMany(
+    values: string[],
+    options: { maxRetries?: number } = {},
+  ): Promise<number[][]> {
+    const { embeddings } = await embedMany({
+      model: openai.embedding(EMBEDDING_MODEL),
+      values,
+      maxRetries: options.maxRetries,
+    });
+    return embeddings;
   }
 }
 

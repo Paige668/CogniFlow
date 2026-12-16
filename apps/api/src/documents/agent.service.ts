@@ -20,9 +20,18 @@ export const MIN_SIMILARITY = 0.5;
 
 // One row of the similarity search in searchKnowledgeBase.
 interface SearchRow {
-  id: string;
+  documentId: string;
+  chunkIndex: number;
   content: string;
   metadata: Prisma.JsonValue;
+  similarity: number;
+}
+
+// What the search tool returns to the model for each matching chunk.
+export interface SearchResult {
+  document: string; // the uploaded file name, or the document ID if it has none
+  chunk: number; // position of the chunk in the document, from 0
+  content: string; // the whole chunk text
   similarity: number;
 }
 
@@ -37,7 +46,7 @@ export class AgentService {
   ) {}
 
   /**
-   * Embeds the query and returns the caller's best-matching documents, as the search tool
+   * Embeds the query and returns the caller's best-matching chunks, as the search tool
    * hands them to the model. Public so the retrieval eval (eval/) measures this exact code;
    * the eval also passes its own `minSimilarity` to try other cut-offs.
    */
@@ -45,7 +54,7 @@ export class AgentService {
     userId: string,
     query: string,
     minSimilarity = MIN_SIMILARITY,
-  ) {
+  ): Promise<SearchResult[]> {
     let embedding: number[];
     try {
       embedding = await this.embeddings.embed(query);
@@ -61,14 +70,17 @@ export class AgentService {
 
     const vectorString = `[${embedding.join(',')}]`;
     // The owner filter sits in the same WHERE as the similarity cut-off, so it applies before
-    // ORDER BY and LIMIT: the top 3 are chosen among the caller's documents only. Filtering
-    // after LIMIT would rank everyone's documents and could return none of the caller's.
+    // ORDER BY and LIMIT: the top 3 are chosen among the caller's chunks only. Filtering after
+    // LIMIT would rank everyone's chunks and could return none of the caller's. The join only
+    // fetches the file name: a chunk's userId always equals its document's (see schema.prisma).
     const results = await this.prisma.$queryRawUnsafe<SearchRow[]>(
       `
-      SELECT id, content, metadata, 1 - (embedding <=> $1::vector) as similarity
-      FROM documents
-      WHERE "userId" = $2
-        AND 1 - (embedding <=> $1::vector) > $3
+      SELECT c."documentId", c."chunkIndex", c.content, d.metadata,
+             1 - (c.embedding <=> $1::vector) AS similarity
+      FROM document_chunks c
+      JOIN documents d ON d.id = c."documentId"
+      WHERE c."userId" = $2
+        AND 1 - (c.embedding <=> $1::vector) > $3
       ORDER BY similarity DESC
       LIMIT 3
     `,
@@ -77,11 +89,12 @@ export class AgentService {
       minSimilarity,
     );
 
-    this.logger.log(`Found ${results.length} relevant documents`);
-    return results.map((doc) => ({
-      content: doc.content.substring(0, 500) + '...',
-      metadata: doc.metadata,
-      similarity: doc.similarity,
+    this.logger.log(`Found ${results.length} relevant chunks`);
+    return results.map((row) => ({
+      document: originalName(row.metadata) ?? row.documentId,
+      chunk: row.chunkIndex,
+      content: row.content,
+      similarity: row.similarity,
     }));
   }
 
@@ -93,7 +106,8 @@ export class AgentService {
     });
 
     return tool({
-      description: 'Search the knowledge base for relevant documents.',
+      description:
+        'Search the knowledge base. Returns up to 3 passages from the uploaded documents, most relevant first, each with the name of its document.',
       inputSchema: zodSchema(searchInputSchema),
       execute: async ({ query }: { query: string }) => {
         this.logger.log(`Agent searching for: ${query}`);
@@ -136,4 +150,11 @@ RULES:
 
     return result;
   }
+}
+
+function originalName(metadata: Prisma.JsonValue): string | undefined {
+  if (typeof metadata !== 'object' || metadata === null) return undefined;
+  if (Array.isArray(metadata)) return undefined;
+  const name = metadata.originalName;
+  return typeof name === 'string' ? name : undefined;
 }

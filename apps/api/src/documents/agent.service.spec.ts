@@ -58,6 +58,40 @@ describe('AgentService search tool', () => {
     expect(owner).toBeLessThan(orderBy);
   });
 
+  it("ranks the caller's chunks, not whole documents", async () => {
+    await search('user_a', 'deadlines');
+
+    const [sql] = prisma.$queryRawUnsafe.mock.calls[0] as [string];
+    expect(sql).toContain('FROM document_chunks c');
+    expect(sql).toContain('c."userId" = $2');
+  });
+
+  it('returns the whole text of each matching chunk, named by its document', async () => {
+    const long = 'x'.repeat(1200); // the old tool cut every result to 500 characters
+    prisma.$queryRawUnsafe.mockResolvedValue([
+      {
+        documentId: 'doc-1',
+        chunkIndex: 2,
+        content: long,
+        metadata: { originalName: 'notes.md' },
+        similarity: 0.7,
+      },
+      {
+        documentId: 'doc-2',
+        chunkIndex: 0,
+        content: 'pasted text',
+        metadata: {},
+        similarity: 0.6,
+      },
+    ]);
+
+    await expect(search('user_a', 'deadlines')).resolves.toEqual([
+      { document: 'notes.md', chunk: 2, content: long, similarity: 0.7 },
+      // A document without a file name is named by its ID.
+      { document: 'doc-2', chunk: 0, content: 'pasted text', similarity: 0.6 },
+    ]);
+  });
+
   it('never puts the user ID into the SQL text itself', async () => {
     await search("user_a' OR '1'='1", 'deadlines');
 

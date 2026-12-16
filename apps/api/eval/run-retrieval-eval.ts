@@ -212,7 +212,7 @@ async function main() {
         NO_CUTOFF,
       );
       r.top = found.slice(0, TOP_K).map((item) => ({
-        document: (item.metadata as { originalName: string }).originalName,
+        document: item.document,
         similarity: item.similarity,
         containsEvidence:
           r.evidence !== null && item.content.includes(r.evidence),

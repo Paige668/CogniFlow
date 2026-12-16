@@ -1,11 +1,11 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
   previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
   extensions = [vector]
 }
 
@@ -16,16 +16,36 @@ enum DocumentStatus {
 }
 
 model Document {
-  id        String         @id @default(cuid())
+  id        String          @id @default(cuid())
   userId    String // Clerk user ID of the owner; every query filters on it
   content   String
   metadata  Json?
-  embedding Unsupported("vector(1536)")? // OpenAI embedding dimensionality
-  status    DocumentStatus @default(PENDING)
+  status    DocumentStatus  @default(PENDING)
   error     String?
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  chunks    DocumentChunk[]
 
+  @@unique([id, userId]) // target of the chunks' foreign key, which includes the owner
   @@index([userId, createdAt])
   @@map("documents")
+}
+
+// A piece of a document's text with its own embedding; search ranks these, not whole documents.
+model DocumentChunk {
+  documentId  String
+  // Copy of the document's owner, so search filters chunks without a join. The foreign key covers
+  // (documentId, userId), so it cannot differ from the document's owner.
+  userId      String
+  document    Document                    @relation(fields: [documentId, userId], references: [id, userId], onDelete: Cascade, onUpdate: Cascade)
+  chunkIndex  Int // position in the document, from 0
+  startOffset Int // character offset of the chunk's first character in the document
+  endOffset   Int // character offset just after its last character
+  content     String
+  embedding   Unsupported("vector(1536)") // OpenAI embedding dimensionality
+  createdAt   DateTime                    @default(now())
+
+  @@id([documentId, chunkIndex])
+  @@index([userId])
+  @@map("document_chunks")
 }
