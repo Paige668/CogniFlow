@@ -33,6 +33,49 @@ export class AgentService {
     private featureFlags: FeatureFlagsService,
   ) {}
 
+  /**
+   * Embeds the query and returns the caller's best-matching documents, as the search tool
+   * hands them to the model. Public so the retrieval eval (eval/) measures this exact code.
+   */
+  async searchKnowledgeBase(userId: string, query: string) {
+    let embedding: number[];
+    try {
+      embedding = await this.embeddings.embed(query);
+    } catch (error) {
+      this.logger.error(
+        `Query embedding failed: ${error instanceof Error ? error.message : error}`,
+      );
+      // The model reads this message as the tool result, so provider details stay in the log.
+      throw new Error(
+        'Knowledge base search is unavailable right now. Tell the user the documents could not be searched.',
+      );
+    }
+
+    const vectorString = `[${embedding.join(',')}]`;
+    // The owner filter sits in the same WHERE as the similarity cut-off, so it applies before
+    // ORDER BY and LIMIT: the top 3 are chosen among the caller's documents only. Filtering
+    // after LIMIT would rank everyone's documents and could return none of the caller's.
+    const results = await this.prisma.$queryRawUnsafe<SearchRow[]>(
+      `
+      SELECT id, content, metadata, 1 - (embedding <=> $1::vector) as similarity
+      FROM documents
+      WHERE "userId" = $2
+        AND 1 - (embedding <=> $1::vector) > 0.5
+      ORDER BY similarity DESC
+      LIMIT 3
+    `,
+      vectorString,
+      userId,
+    );
+
+    this.logger.log(`Found ${results.length} relevant documents`);
+    return results.map((doc) => ({
+      content: doc.content.substring(0, 500) + '...',
+      metadata: doc.metadata,
+      similarity: doc.similarity,
+    }));
+  }
+
   // The tool is built per request around the caller's user ID; the model cannot change it,
   // because the ID is never part of the tool's input.
   private getSearchTool(userId: string) {
@@ -45,43 +88,7 @@ export class AgentService {
       inputSchema: zodSchema(searchInputSchema),
       execute: async ({ query }: { query: string }) => {
         this.logger.log(`Agent searching for: ${query}`);
-
-        let embedding: number[];
-        try {
-          embedding = await this.embeddings.embed(query);
-        } catch (error) {
-          this.logger.error(
-            `Query embedding failed: ${error instanceof Error ? error.message : error}`,
-          );
-          // The model reads this message as the tool result, so provider details stay in the log.
-          throw new Error(
-            'Knowledge base search is unavailable right now. Tell the user the documents could not be searched.',
-          );
-        }
-
-        const vectorString = `[${embedding.join(',')}]`;
-        // The owner filter sits in the same WHERE as the similarity cut-off, so it applies before
-        // ORDER BY and LIMIT: the top 3 are chosen among the caller's documents only. Filtering
-        // after LIMIT would rank everyone's documents and could return none of the caller's.
-        const results = await this.prisma.$queryRawUnsafe<SearchRow[]>(
-          `
-          SELECT id, content, metadata, 1 - (embedding <=> $1::vector) as similarity
-          FROM documents
-          WHERE "userId" = $2
-            AND 1 - (embedding <=> $1::vector) > 0.5
-          ORDER BY similarity DESC
-          LIMIT 3
-        `,
-          vectorString,
-          userId,
-        );
-
-        this.logger.log(`Found ${results.length} relevant documents`);
-        return results.map((doc) => ({
-          content: doc.content.substring(0, 500) + '...',
-          metadata: doc.metadata,
-          similarity: doc.similarity,
-        }));
+        return this.searchKnowledgeBase(userId, query);
       },
     });
   }
