@@ -15,7 +15,10 @@ import { PrismaService } from '../prisma.service';
 import { EmbeddingService } from '../embedding.service';
 import { FeatureFlagsService } from '../feature-flags.service';
 
-// One row of the similarity search in getSearchTool.
+// Results at or below this cosine similarity are not returned to the model.
+export const MIN_SIMILARITY = 0.5;
+
+// One row of the similarity search in searchKnowledgeBase.
 interface SearchRow {
   id: string;
   content: string;
@@ -35,9 +38,14 @@ export class AgentService {
 
   /**
    * Embeds the query and returns the caller's best-matching documents, as the search tool
-   * hands them to the model. Public so the retrieval eval (eval/) measures this exact code.
+   * hands them to the model. Public so the retrieval eval (eval/) measures this exact code;
+   * the eval also passes its own `minSimilarity` to try other cut-offs.
    */
-  async searchKnowledgeBase(userId: string, query: string) {
+  async searchKnowledgeBase(
+    userId: string,
+    query: string,
+    minSimilarity = MIN_SIMILARITY,
+  ) {
     let embedding: number[];
     try {
       embedding = await this.embeddings.embed(query);
@@ -60,12 +68,13 @@ export class AgentService {
       SELECT id, content, metadata, 1 - (embedding <=> $1::vector) as similarity
       FROM documents
       WHERE "userId" = $2
-        AND 1 - (embedding <=> $1::vector) > 0.5
+        AND 1 - (embedding <=> $1::vector) > $3
       ORDER BY similarity DESC
       LIMIT 3
     `,
       vectorString,
       userId,
+      minSimilarity,
     );
 
     this.logger.log(`Found ${results.length} relevant documents`);

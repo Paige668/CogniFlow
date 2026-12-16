@@ -41,7 +41,7 @@ describe('AgentService search tool', () => {
       string,
       ...unknown[],
     ];
-    expect(params).toEqual(['[0.6,0.8]', 'user_a']);
+    expect(params).toEqual(['[0.6,0.8]', 'user_a', 0.5]);
     expect(sql).toContain('"userId" = $2');
   });
 
