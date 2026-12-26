@@ -12,6 +12,7 @@ import { PrismaService } from '../src/prisma.service';
 import { EmbeddingService } from '../src/embedding.service';
 import { FeatureFlagsService } from '../src/feature-flags.service';
 import { AgentService } from '../src/documents/agent.service';
+import { PgvectorChunkSearch } from '../src/documents/pgvector-chunk-search';
 import { DocumentsService } from '../src/documents/documents.service';
 import { connectToSeparateDatabase } from './separate-database';
 
@@ -71,7 +72,11 @@ describe('chunk search on PostgreSQL', () => {
     const embeddings = {
       embed: () => Promise.resolve(QUERY),
     } as unknown as EmbeddingService;
-    agent = new AgentService(prisma, embeddings, new FeatureFlagsService());
+    agent = new AgentService(
+      new PgvectorChunkSearch(prisma),
+      embeddings,
+      new FeatureFlagsService(),
+    );
     // remove() only uses the database; the queue is for uploads.
     documents = new DocumentsService(prisma, {} as Queue);
   });

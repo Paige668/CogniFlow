@@ -10,10 +10,9 @@ import {
 } from 'ai';
 import { z } from 'zod';
 import { zodSchema } from '@ai-sdk/provider-utils';
-import { Prisma } from '@prisma/client';
-import { PrismaService } from '../prisma.service';
 import { EmbeddingService } from '../embedding.service';
 import { FeatureFlagsService } from '../feature-flags.service';
+import { ChunkSearch, type SearchResult } from './chunk-search';
 
 // Chunks at or below this cosine similarity are not returned to the model. Chosen with
 // `npm run eval:threshold -- chunked-0.5` on the 15 tune questions of eval/questions.json
@@ -22,29 +21,12 @@ import { FeatureFlagsService } from '../feature-flags.service';
 // embedding model or chunk size changes.
 export const MIN_SIMILARITY = 0.47;
 
-// One row of the similarity search in searchKnowledgeBase.
-interface SearchRow {
-  documentId: string;
-  chunkIndex: number;
-  content: string;
-  metadata: Prisma.JsonValue;
-  similarity: number;
-}
-
-// What the search tool returns to the model for each matching chunk.
-export interface SearchResult {
-  document: string; // the uploaded file name, or the document ID if it has none
-  chunk: number; // position of the chunk in the document, from 0
-  content: string; // the whole chunk text
-  similarity: number;
-}
-
 @Injectable()
 export class AgentService {
   private readonly logger = new Logger(AgentService.name);
 
   constructor(
-    private prisma: PrismaService,
+    private chunks: ChunkSearch,
     private embeddings: EmbeddingService,
     private featureFlags: FeatureFlagsService,
   ) {}
@@ -72,34 +54,13 @@ export class AgentService {
       );
     }
 
-    const vectorString = `[${embedding.join(',')}]`;
-    // The owner filter sits in the same WHERE as the similarity cut-off, so it applies before
-    // ORDER BY and LIMIT: the top 3 are chosen among the caller's chunks only. Filtering after
-    // LIMIT would rank everyone's chunks and could return none of the caller's. The join only
-    // fetches the file name: a chunk's userId always equals its document's (see schema.prisma).
-    const results = await this.prisma.$queryRawUnsafe<SearchRow[]>(
-      `
-      SELECT c."documentId", c."chunkIndex", c.content, d.metadata,
-             1 - (c.embedding <=> $1::vector) AS similarity
-      FROM document_chunks c
-      JOIN documents d ON d.id = c."documentId"
-      WHERE c."userId" = $2
-        AND 1 - (c.embedding <=> $1::vector) > $3
-      ORDER BY similarity DESC
-      LIMIT 3
-    `,
-      vectorString,
+    const results = await this.chunks.search({
       userId,
+      embedding,
       minSimilarity,
-    );
-
+    });
     this.logger.log(`Found ${results.length} relevant chunks`);
-    return results.map((row) => ({
-      document: originalName(row.metadata) ?? row.documentId,
-      chunk: row.chunkIndex,
-      content: row.content,
-      similarity: row.similarity,
-    }));
+    return results;
   }
 
   // The tool is built per request around the caller's user ID; the model cannot change it,
@@ -154,11 +115,4 @@ RULES:
 
     return result;
   }
-}
-
-function originalName(metadata: Prisma.JsonValue): string | undefined {
-  if (typeof metadata !== 'object' || metadata === null) return undefined;
-  if (Array.isArray(metadata)) return undefined;
-  const name = metadata.originalName;
-  return typeof name === 'string' ? name : undefined;
 }

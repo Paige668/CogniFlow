@@ -24,6 +24,8 @@ import type { Job } from 'bullmq';
 import { EMBEDDING_MODEL, EmbeddingService } from '../src/embedding.service';
 import { FeatureFlagsService } from '../src/feature-flags.service';
 import { AgentService, MIN_SIMILARITY } from '../src/documents/agent.service';
+import { SEARCH_LIMIT } from '../src/documents/chunk-search';
+import { PgvectorChunkSearch } from '../src/documents/pgvector-chunk-search';
 import {
   DocumentsProcessor,
   type ProcessDocumentJob,
@@ -33,7 +35,7 @@ import { connectToSeparateDatabase } from '../test/separate-database';
 const DOCS_DIR = join(__dirname, 'docs');
 const RESULTS_DIR = join(__dirname, 'results');
 const EVAL_USER = 'eval-user';
-const TOP_K = 3; // the LIMIT in the search SQL
+const TOP_K = SEARCH_LIMIT;
 // Cosine similarity is never below -1, so this cut-off keeps every row.
 const NO_CUTOFF = -2;
 // A labelled answer passage must be short, so it can fit whole in one returned piece of text.
@@ -167,7 +169,11 @@ async function main() {
   const prisma = await connectToSeparateDatabase('cogniflow_eval');
   const embeddings = new EmbeddingService();
   const processor = new DocumentsProcessor(prisma, embeddings);
-  const agent = new AgentService(prisma, embeddings, new FeatureFlagsService());
+  const agent = new AgentService(
+    new PgvectorChunkSearch(prisma),
+    embeddings,
+    new FeatureFlagsService(),
+  );
 
   const files = readdirSync(DOCS_DIR).filter((f) => f.endsWith('.md'));
   const docs = new Map(
