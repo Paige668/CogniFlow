@@ -97,6 +97,9 @@ export class AgentService {
       ? { search_knowledge_base: this.getSearchTool(userId) }
       : undefined;
 
+    // Set by whoever runs the API, for all of its users; never taken from a request.
+    const extra = process.env.CHAT_EXTRA_INSTRUCTIONS?.trim();
+
     const result = streamText({
       model: openai(model),
       messages,
@@ -107,7 +110,8 @@ RULES:
 1. ALWAYS search the knowledge base first if the user asks for specific information.
 2. If you find relevant information, cite the document in your answer: its file name in parentheses, as plain text.
 3. If the answer is not in the documents, rely on your general knowledge but mention that you couldn't find it in the docs.
-4. Be concise and professional.`,
+4. Be concise and professional.
+5. Never guess a person's gender from their name. Use their name or "they", unless a document or these instructions give their pronouns.${extra ? `\n\nADDITIONAL INSTRUCTIONS:\n${extra}` : ''}`,
       // The SDK stops after one step by default, which ends the stream right after a tool call.
       // Allowing a few steps lets the model read the search results and write the answer.
       ...(tools && {

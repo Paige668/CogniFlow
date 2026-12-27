@@ -90,6 +90,7 @@ async function main() {
 
   Logger.overrideLogger(['error', 'warn']);
   const prisma = await connectToSeparateDatabase('cogniflow_eval');
+  delete process.env.CHAT_EXTRA_INSTRUCTIONS; // a local setting must not change the results
   const embeddings = new EmbeddingService();
   const search = new PgvectorChunkSearch(prisma);
   const processor = new DocumentsProcessor(prisma, embeddings);

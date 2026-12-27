@@ -65,4 +65,42 @@ describe('AgentService.chat', () => {
     expect(answer).toBe('Not found.');
     expect(search).toHaveBeenCalledTimes(2);
   });
+
+  it.each([
+    ['adds the extra instructions of the environment', 'Call Kim she.', true],
+    ['adds nothing when there are none', '', false],
+  ])('%s', async (_, extra, added) => {
+    const before = process.env.CHAT_EXTRA_INSTRUCTIONS;
+    process.env.CHAT_EXTRA_INSTRUCTIONS = extra;
+    try {
+      model = new MockLanguageModelV3({
+        doStream: {
+          stream: convertArrayToReadableStream([
+            {
+              type: 'finish' as const,
+              finishReason: { unified: 'stop' as const, raw: undefined },
+              usage,
+            },
+          ]),
+        },
+      });
+      const agent = new AgentService(
+        {} as ChunkSearch,
+        {} as EmbeddingService,
+        new FeatureFlagsService(),
+      );
+      const { fullStream } = agent.chat(
+        [{ role: 'user', content: 'Hi' }],
+        'user_a',
+      );
+      for await (const part of fullStream) void part;
+
+      const system = JSON.stringify(model.doStreamCalls[0].prompt[0]);
+      expect(system.includes('ADDITIONAL INSTRUCTIONS')).toBe(added);
+      if (added) expect(system).toContain(extra);
+    } finally {
+      if (before === undefined) delete process.env.CHAT_EXTRA_INSTRUCTIONS;
+      else process.env.CHAT_EXTRA_INSTRUCTIONS = before;
+    }
+  });
 });
