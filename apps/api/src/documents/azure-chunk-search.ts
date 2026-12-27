@@ -11,8 +11,8 @@ import { originalName } from './original-name';
 
 /**
  * Azure AI Search scores a cosine match as 1 / (1 + distance), where distance = 1 - similarity.
- * Undoing that gives the cosine similarity the cut-off was chosen for. Without it, an unrelated
- * chunk (similarity 0) would score 0.5 and pass the 0.47 cut-off.
+ * Undoing that gives the same number pgvector returns. Without it, an unrelated chunk
+ * (similarity 0) would look like a fair match with 0.5.
  */
 export function cosineFromScore(score: number): number {
   return 2 - 1 / score;
@@ -27,11 +27,7 @@ export class AzureChunkSearch extends ChunkSearch {
     super();
   }
 
-  async search({
-    userId,
-    embedding,
-    minSimilarity,
-  }: ChunkQuery): Promise<SearchResult[]> {
+  async search({ userId, embedding }: ChunkQuery): Promise<SearchResult[]> {
     const response = await this.chunks.search('*', {
       // odata`` quotes the value, so an ID can never change the filter's meaning.
       filter: odata`userId eq ${userId}`,
@@ -54,13 +50,11 @@ export class AzureChunkSearch extends ChunkSearch {
     const matches: Omit<SearchResult, 'document'>[] = [];
     const ids: string[] = [];
     for await (const { document, score } of response.results) {
-      const similarity = cosineFromScore(score);
-      if (similarity <= minSimilarity) continue;
       ids.push(document.documentId);
       matches.push({
         chunk: document.chunkIndex,
         content: document.content,
-        similarity,
+        similarity: cosineFromScore(score),
       });
     }
     if (matches.length === 0) return [];

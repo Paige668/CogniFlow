@@ -5,7 +5,7 @@
  *   npm run eval:answers -- <label>
  *
  * Asks every question in eval/questions.json through the real chat code (AgentService.chat, with
- * pgvector), once with the similarity cut-off MIN_SIMILARITY and once without a cut-off. The model
+ * pgvector), once with the old similarity cut-off and once without one, as the product is now. The model
  * writes its own search queries here. Saves the queries, the passages found and the answers to
  * eval/results/<label>.json. It does not grade them: that is done by reading,
  * and the verdict added to each result as `correct` (for a question the documents do not answer:
@@ -16,16 +16,16 @@ import { join } from 'node:path';
 import { Logger } from '@nestjs/common';
 import { EmbeddingService } from '../src/embedding.service';
 import { FeatureFlagsService } from '../src/feature-flags.service';
-import {
-  AgentService,
-  CHAT_MODEL,
-  MIN_SIMILARITY,
-} from '../src/documents/agent.service';
+import { AgentService, CHAT_MODEL } from '../src/documents/agent.service';
 import type { SearchResult } from '../src/documents/chunk-search';
 import { DocumentsProcessor } from '../src/documents/documents.processor';
 import { PgvectorChunkSearch } from '../src/documents/pgvector-chunk-search';
 import { connectToSeparateDatabase } from '../test/separate-database';
-import { ingestWithWorker, type Question } from './run-retrieval-eval';
+import {
+  OLD_CUTOFF,
+  ingestWithWorker,
+  type Question,
+} from './run-retrieval-eval';
 
 const EVAL_USER = 'eval-user';
 const NO_CUTOFF = -2;
@@ -42,8 +42,10 @@ class AgentWithCutoff extends AgentService {
     super(search, embeddings, new FeatureFlagsService());
   }
 
-  searchKnowledgeBase(userId: string, query: string) {
-    return super.searchKnowledgeBase(userId, query, this.cutoff);
+  async searchKnowledgeBase(userId: string, query: string) {
+    // The same chunks as with a cut-off inside the search: see run-retrieval-eval.ts.
+    const found = await super.searchKnowledgeBase(userId, query);
+    return found.filter((r) => r.similarity > this.cutoff);
   }
 }
 
@@ -113,7 +115,7 @@ async function main() {
       if (status !== 'READY') throw new Error(`${file}: ${status}`);
     }
 
-    const tasks = [MIN_SIMILARITY, NO_CUTOFF].flatMap((cutoff) => {
+    const tasks = [OLD_CUTOFF, NO_CUTOFF].flatMap((cutoff) => {
       const agent = new AgentWithCutoff(search, embeddings, cutoff);
       return questions.map((q) => ({ cutoff, q, agent }));
     });

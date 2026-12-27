@@ -12,14 +12,14 @@
  * 2. Stores every file in eval/docs/ (or eval/docs-pdf/) as a document of the user 'eval-user'.
  *    pgvector: runs the real worker code (DocumentsProcessor.process) on it, without Redis.
  *    azure: uploads it to Blob Storage and waits for the function; removes it again at the end.
- * 3. Asks every question in eval/questions.json with no similarity cut-off and keeps the top 3.
+ * 3. Asks every question in eval/questions.json and keeps the top 3.
  *    pgvector and azure vector search use the real search code (AgentService.searchKnowledgeBase).
  *    An azure run also tries hybrid search (keywords and vector), which only the eval has.
  * 4. Prints hit rate@3 and writes every result to eval/results/<label>.json, or for azure to
  *    <label>-vector.json and <label>-hybrid.json.
  *
- * Why one search without a cut-off is enough: the search keeps the chunks above the cut-off and
- * then takes the 3 most similar. Taking the 3 most similar first and then dropping those at or
+ * The search has no similarity cut-off, but scores with one can still be computed: a search with a
+ * cut-off keeps the chunks above it and then takes the 3 most similar. Taking the 3 most similar first and then dropping those at or
  * below the cut-off gives the same chunks, so any cut-off can be applied afterwards.
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -29,7 +29,7 @@ import { odata } from '@azure/search-documents';
 import type { Job } from 'bullmq';
 import { EMBEDDING_MODEL, EmbeddingService } from '../src/embedding.service';
 import { FeatureFlagsService } from '../src/feature-flags.service';
-import { AgentService, MIN_SIMILARITY } from '../src/documents/agent.service';
+import { AgentService } from '../src/documents/agent.service';
 import { AzureChunkSearch } from '../src/documents/azure-chunk-search';
 import {
   createAzureDocuments,
@@ -51,6 +51,8 @@ const EVAL_USER = 'eval-user';
 const TOP_K = SEARCH_LIMIT;
 // Cosine similarity is never below -1, so this cut-off keeps every row.
 const NO_CUTOFF = -2;
+// The cut-off the search had until 2026-12-27. The evals still report it, for comparison.
+export const OLD_CUTOFF = 0.47;
 // A labelled answer passage must be short, so it can fit whole in one returned piece of text.
 const MAX_EVIDENCE_CHARS = 200;
 // Candidates each half of a hybrid search passes on to the merged ranking.
@@ -290,11 +292,7 @@ function save(run: EvalRun) {
   const about = `${run.label} (${run.search}): top ${TOP_K}, ${run.documents.length} documents, ${run.results.length} questions, ${EMBEDDING_MODEL}`;
   printScores(run.results, NO_CUTOFF, `${about}, no cut-off`);
   if (run.search !== 'azure-hybrid') {
-    printScores(
-      run.results,
-      MIN_SIMILARITY,
-      `${about}, cut-off ${MIN_SIMILARITY}`,
-    );
+    printScores(run.results, OLD_CUTOFF, `${about}, old cut-off ${OLD_CUTOFF}`);
   }
   console.log(`Saved ${out}`);
 }
@@ -386,10 +384,7 @@ async function main() {
       }));
     };
     for (const r of vector) {
-      keep(
-        r,
-        await agent.searchKnowledgeBase(EVAL_USER, r.question, NO_CUTOFF),
-      );
+      keep(r, await agent.searchKnowledgeBase(EVAL_USER, r.question));
     }
     if (azure) {
       const hybrid = loadQuestions(docs);

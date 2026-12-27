@@ -25,14 +25,10 @@ export class PgvectorChunkSearch extends ChunkSearch {
     super();
   }
 
-  async search({
-    userId,
-    embedding,
-    minSimilarity,
-  }: ChunkQuery): Promise<SearchResult[]> {
+  async search({ userId, embedding }: ChunkQuery): Promise<SearchResult[]> {
     const vectorString = `[${embedding.join(',')}]`;
-    // The owner filter sits in the same WHERE as the similarity cut-off, so it applies before
-    // ORDER BY and LIMIT: the top 3 are chosen among the caller's chunks only. Filtering after
+    // The owner filter sits in the WHERE, so it applies before ORDER BY and LIMIT:
+    // the top 3 are chosen among the caller's chunks only. Filtering after
     // LIMIT would rank everyone's chunks and could return none of the caller's. The join only
     // fetches the file name: a chunk's userId always equals its document's (see schema.prisma).
     const rows = await this.prisma.$queryRawUnsafe<SearchRow[]>(
@@ -42,13 +38,11 @@ export class PgvectorChunkSearch extends ChunkSearch {
       FROM document_chunks c
       JOIN documents d ON d.id = c."documentId"
       WHERE c."userId" = $2
-        AND 1 - (c.embedding <=> $1::vector) > $3
       ORDER BY similarity DESC
       LIMIT ${SEARCH_LIMIT}
     `,
       vectorString,
       userId,
-      minSimilarity,
     );
 
     return rows.map((row) => ({

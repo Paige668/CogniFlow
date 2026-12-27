@@ -18,8 +18,8 @@ describe('AzureChunkSearch', () => {
     }));
     client.search.mockResolvedValue({ results });
   };
-  const search = (userId = 'user_a', minSimilarity = 0.47) =>
-    backend.search({ userId, embedding: [0.6, 0.8], minSimilarity });
+  const search = (userId = 'user_a') =>
+    backend.search({ userId, embedding: [0.6, 0.8] });
 
   beforeEach(() => {
     client = { search: jest.fn() };
@@ -66,9 +66,8 @@ describe('AzureChunkSearch', () => {
     expect(options.filter).toBe("userId eq 'x'' or userId ne '''");
   });
 
-  it('applies the cut-off to the similarity, not to the score', async () => {
-    // Similarity 0.3 has a score of 0.59, which would pass a cut-off of 0.47.
-    hits(['doc-1', 4, 0.8], ['doc-2', 0, 0.6], ['doc-1', 1, 0.3]);
+  it('returns cosine similarities, and keeps weak matches for the model to judge', async () => {
+    hits(['doc-1', 4, 0.8], ['doc-2', 0, 0.2]);
 
     await expect(search()).resolves.toEqual([
       {
@@ -81,7 +80,7 @@ describe('AzureChunkSearch', () => {
         document: 'doc-2', // no file name
         chunk: 0,
         content: 'text 0',
-        similarity: expect.closeTo(0.6, 5) as number,
+        similarity: expect.closeTo(0.2, 5) as number,
       },
     ]);
   });

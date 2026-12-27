@@ -27,13 +27,13 @@ PostgreSQL    Redis
 + pgvector    BullMQ queue "documents"
 ```
 
-**Sign-in and ownership.** The web app signs users in with Clerk and sends the Clerk session token as a Bearer token on every API call. A global NestJS guard verifies it (`@clerk/backend` `verifyToken`, with the `azp` claim checked against `CLERK_AUTHORIZED_PARTIES`) and puts the user ID on the request; every route needs it except the `GET /` liveness check. Each document row has a `userId`, and every query takes the owner from the verified token, never from the request body: listing filters on it, reading and deleting match `id` and `userId` together and answer `404` for a document that belongs to someone else, so other users' document IDs cannot be probed. The search tool puts the owner filter in the same `WHERE` clause as the similarity cut-off, so it applies before `ORDER BY ... LIMIT 3`: the top results are chosen among the caller's chunks only. Each chunk row carries a copy of its document's owner, and its foreign key is `(documentId, userId)` → `documents(id, userId)`, so the database rejects a chunk whose owner differs from its document's. The user ID is not part of the tool's input, so the model cannot ask for someone else's documents.
+**Sign-in and ownership.** The web app signs users in with Clerk and sends the Clerk session token as a Bearer token on every API call. A global NestJS guard verifies it (`@clerk/backend` `verifyToken`, with the `azp` claim checked against `CLERK_AUTHORIZED_PARTIES`) and puts the user ID on the request; every route needs it except the `GET /` liveness check. Each document row has a `userId`, and every query takes the owner from the verified token, never from the request body: listing filters on it, reading and deleting match `id` and `userId` together and answer `404` for a document that belongs to someone else, so other users' document IDs cannot be probed. The search tool puts the owner filter in the `WHERE` clause, so it applies before `ORDER BY ... LIMIT 3`: the top results are chosen among the caller's chunks only. Each chunk row carries a copy of its document's owner, and its foreign key is `(documentId, userId)` → `documents(id, userId)`, so the database rejects a chunk whose owner differs from its document's. The user ID is not part of the tool's input, so the model cannot ask for someone else's documents.
 
 **Upload.** `POST /documents` stores the document with status `PENDING` and queues a job that carries only the document ID. A BullMQ worker loads the content and splits it into chunks of 800 characters that start 600 characters apart, so neighbouring chunks share 200 characters and any passage of up to 200 characters lies whole inside one chunk. It embeds all chunks with `text-embedding-3-small` (1536 dimensions) in one batch, then in one transaction replaces the document's rows in `document_chunks` and marks the document `READY`; on failure it marks it `FAILED` with the reason. A document without text is marked `FAILED` without calling OpenAI. Deleting a document deletes its chunks (`ON DELETE CASCADE`).
 
 **Retries.** The queue owns retries: 3 attempts with exponential backoff (5 s, then 10 s). Errors that retrying cannot fix fail on the first attempt: a missing or rejected API key, an account without credits (OpenAI's `insufficient_quota`, which arrives as a 429 like a rate limit), or an input that is too long. Embedding failures are never hidden; an earlier version stored a random vector instead, and the migration that added `status` cleared those placeholder vectors.
 
-**Chat.** `POST /documents/chat` streams the answer as chunked plain text. The model (`gpt-6-luna`, or `gpt-6.1-terra` when the `use_large_model` flag is on) can call one tool, `search_knowledge_base`, defined with a Zod schema. The tool embeds the query and returns up to 3 chunks whose cosine similarity is above 0.47, each with its whole text, the document's file name and the chunk's position. There is no vector index, so every search compares the query with all of the caller's chunks (exact, not approximate). The agent can take up to 3 steps, so it can read the search results and then answer.
+**Chat.** `POST /documents/chat` streams the answer as chunked plain text. The model (`gpt-6-luna`, or `gpt-6.1-terra` when the `use_large_model` flag is on) can call one tool, `search_knowledge_base`, defined with a Zod schema. The tool embeds the query and returns the 3 chunks with the highest cosine similarity, each with its whole text, the document's file name and the chunk's position. There is no vector index, so every search compares the query with all of the caller's chunks (exact, not approximate). The agent can take up to 3 steps, so it can read the search results and then answer.
 
 **Request validation.** A global `ValidationPipe` checks request bodies against their DTOs and returns `400` with the reasons. A chat message must have `role` `user` or `assistant` and a string `content`; a `system` message from the client is rejected, because the system prompt is set on the server. Properties that a DTO does not declare are rejected, not silently dropped.
 
@@ -156,7 +156,7 @@ cd apps/api && npx jest
 cd apps/api && npm run test:int   # needs Docker (PostgreSQL with pgvector); no OpenAI calls
 ```
 
-4 tests against a real PostgreSQL with pgvector, in a separate `cogniflow_test` database, with hand-made vectors: a user gets only their own chunks even when another user's chunks match the query better and would fill `LIMIT 3` if the owner were filtered afterwards; chunks at or below the cut-off are dropped; deleting a document deletes its chunks and no one else's; a chunk whose owner differs from its document's is rejected.
+4 tests against a real PostgreSQL with pgvector, in a separate `cogniflow_test` database, with hand-made vectors: a user gets only their own chunks even when another user's chunks match the query better and would fill `LIMIT 3` if the owner were filtered afterwards; the 3 most similar chunks come back best first, however weak they are; deleting a document deletes its chunks and no one else's; a chunk whose owner differs from its document's is rejected.
 
 Checked by hand on 2026-12-16: removing the owner filter from the search SQL fails 3 unit tests and 2 integration tests, and moving it after `LIMIT 3` fails the first integration test. Removing it from the list query fails 1 unit test (2026-11-21).
 
@@ -171,7 +171,7 @@ The repository also has shell scripts (`test-upload.sh`, `test-chat.sh`) for man
 - **Data:** 5 English Markdown documents, 956 to 4,479 characters (15,415 in all): 4 written for the eval about a fictional company, plus the meeting notes from the 2026-10-14 end-to-end run. 30 questions: 24 whose answer passage is labelled with its exact text (at most 200 characters, occurring once), and 6 that no document answers. 20 of the 24 answers start at or after character 500 of their document.
 - **Split:** each question is fixed in advance as `tune` (15) or `test` (15), 12 answerable and 3 unanswerable in each, spread over the documents. The cut-off is chosen on `tune` only; `test` is only reported.
 - **Method:** `npm run eval:retrieval -- <label>` (from `apps/api`; needs Docker and the OpenAI key in `apps/api/.env`, and embeds about 5,000 tokens per run) stores the documents through the real worker code in a separate `cogniflow_eval` database and sends each question, as written, through the real search code (`AgentService.searchKnowledgeBase`) with `text-embedding-3-small`. A question counts as a hit when one of the up to 3 texts returned to the model contains its whole answer passage. Results go to `eval/results/<label>.json`. `npm run eval:threshold -- <label>` tries cut-offs 0.00 to 0.80 on the tune questions and keeps the one with the best mean of hit rate@3 and the share of unanswerable questions that get no result.
-- **What is not measured:** the queries the chat model writes itself (they are often shorter and keyword-like), and whether the model's final answer is right.
+- **What this part does not measure:** the queries the chat model writes itself, and whether its final answer is right. The answer eval below does.
 
 Results on the 15 **test** questions:
 
@@ -180,9 +180,23 @@ Results on the 15 **test** questions:
 | Before: one vector per document, first 500 characters | 0.5 | 0 / 12 | 2 / 3 |
 | Before, with its own cut-off chosen on tune | 0.43 | 0 / 12 | 2 / 3 |
 | After: 800/200 chunks, whole chunk returned | 0.5 | 8 / 12 | 2 / 3 |
-| **After, cut-off chosen on tune (current code)** | **0.47** | **8 / 12** | **2 / 3** |
+| After, cut-off chosen on tune | 0.47 | 8 / 12 | 2 / 3 |
 
 The gain comes from chunking. Choosing the cut-off on the tune half raised the tune hit rate from 8/12 to 10/12 but changed nothing on the test half. With 12 answerable test questions, one question is 8 percentage points. Of the 4 test misses, 3 had the answer chunk in the top 3 but below the cut-off; without any cut-off the test hit rate would be 11/12, but no unanswerable question would get an empty result. The unanswerable question that still gets results (a consultant's hourly rate) scores 0.62 against the contract's pricing section, higher than most correct answers, so no cut-off separates it. Repeated runs differ slightly because embeddings vary by up to about 0.001.
+
+### Why there is no cut-off any more (2026-12-27)
+
+A real CV broke the tuned cut-off: for most questions the right passage was in the top 3, but below 0.47. A CV chunk mixes many topics, so its similarity to any one question is low. The tuning rule was also wrong. It counted an empty search result as the only right outcome for a question without an answer, although the model can refuse by itself.
+
+So the final answers were measured too (`npm run eval:answers -- <label>`), on 42 questions: the 30 above plus 12 about a fictional CV, written before any score was seen.
+
+| Right answers from `gpt-6-luna` | Cut-off 0.47 | No cut-off |
+| --- | --- | --- |
+| 24 questions of the first set | 12 | **24** |
+| 10 questions about the CV | 2 | **9** |
+| 8 questions no document answers: says so | 8 | **8** |
+
+`gpt-4o` gave the same picture (14 and 0 right with the cut-off, 24 and 9 without, 8 of 8 refused). One run per model, graded by reading, on 6 short documents. The price is that 3 passages always go to the model, and that refusing now depends on the model, so this eval has to be repeated after a change of model or prompt.
 
 ---
 
@@ -197,14 +211,14 @@ The gain comes from chunking. Choosing the cut-off on the tune half raised the t
 - **No roles.** Every signed-in user is equal. `/flags` and `/metrics` only require sign-in, so any signed-in user can switch the model or turn search off, and the metrics count everyone's requests.
 - **Isolation partly tested against the database.** Search isolation and chunk deletion are tested against a real PostgreSQL; listing, reading and deleting documents only with a mocked database. A two-account check with real Clerk sessions has not been run yet.
 - **Simple chunking.** Chunks are cut every 600 characters regardless of sentences or headings, so a fact near a boundary can be split from its context (one eval miss is of this kind). Lengths are counted in UTF-16 code units, not tokens, so the same 800 characters are far more tokens in Chinese than in English, and a character outside the Basic Multilingual Plane (e.g. an emoji) can be cut in half at a boundary. The 800/200 sizes were not tuned.
-- **Rough cut-off.** 0.47 was chosen on 15 questions, and the best range there was a single value; it did not improve the test half. Relevant and unrelated chunks still overlap in score, so some answers are cut and some unanswerable questions still get results. There is no reranking.
-- **Small, self-written eval.** 30 questions over 5 short English documents, written by the same person, so question wording may be closer to the documents than real users' questions. It uses the question text as the search query, not the queries the chat model writes, and does not grade answers.
+- **Refusing depends on the model.** The search always returns its 3 best passages, also when none is relevant, and the model decides whether they answer the question. That held for 8 of 8 questions in the eval, which is a small sample. There is no reranking.
+- **Small, self-written eval.** 42 questions over 6 short English documents, written by the same person, so question wording may be closer to the documents than real users' questions.
 - **No vector index.** Search compares the query with every chunk of the caller, which is exact but slows down as documents grow. An approximate index (e.g. HNSW) would apply the owner filter to the candidates it returns, so `LIMIT 3` could come back with fewer results; that would need re-checking.
 - **Very large documents.** The worker inserts all chunks of a document in one statement with 7 parameters each, and Prisma allows at most 32,767 parameters per statement, so a document over about 4,680 chunks (about 2.8 million characters) would fail, as would an embedding request over the provider's per-request token limit. Uploads are not size-limited.
 - **Text files only.** PDF and Word uploads are accepted but their text is not extracted; a placeholder sentence is stored and embedded instead.
 - **Citations are not enforced.** The system prompt asks the model to name the documents it used; nothing checks that it does.
 - **Background job gaps.** The document is saved before its job is queued, so if queuing fails it stays `PENDING`. A job that stalls because the worker crashed also leaves it `PENDING`. A `FAILED` document has to be deleted and uploaded again.
-- **Answers are not evaluated.** The eval measures retrieval only; nothing measures whether the final answer is correct or cites the right document.
+- **Answers are graded by hand.** The answer eval saves the answers, and a person has to read and grade them; it does not run automatically.
 
 ## Project structure
 

@@ -9,7 +9,6 @@ export interface SearchResult {
 export interface ChunkQuery {
   userId: string; // owner of the chunks to search; always taken from the verified token
   embedding: number[]; // the query's vector, from the same model as the chunks'
-  minSimilarity: number; // chunks at or below this cosine similarity are left out
 }
 
 /**

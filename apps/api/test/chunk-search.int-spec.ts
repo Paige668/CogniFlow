@@ -115,14 +115,16 @@ describe('chunk search on PostgreSQL', () => {
     expect(await agent.searchKnowledgeBase('user_c', 'anything')).toEqual([]);
   });
 
-  it('drops chunks at or below the similarity cut-off', async () => {
+  it('returns the 3 most similar chunks, best first, however weak they are', async () => {
     await addDocument('user_a', [
+      vector(0, 1),
+      vector(0.28, 0.96),
+      vector(-1, 0),
       vector(0.6, 0.8),
-      vector(0.4, Math.sqrt(0.84)),
     ]);
 
-    const results = await agent.searchKnowledgeBase('user_a', 'anything', 0.5);
-    expect(results.map((r) => r.chunk)).toEqual([0]);
+    const results = await agent.searchKnowledgeBase('user_a', 'anything');
+    expect(results.map((r) => r.chunk)).toEqual([3, 1, 0]);
   });
 
   it("deletes a document's chunks with it, and leaves other documents' chunks", async () => {

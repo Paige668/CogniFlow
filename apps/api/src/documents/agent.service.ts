@@ -14,13 +14,6 @@ import { EmbeddingService } from '../embedding.service';
 import { FeatureFlagsService } from '../feature-flags.service';
 import { ChunkSearch, type SearchResult } from './chunk-search';
 
-// Chunks at or below this cosine similarity are not returned to the model. Chosen with
-// `npm run eval:threshold -- chunked-0.5` on the 15 tune questions of eval/questions.json
-// (text-embedding-3-small, 800/200 chunks). It was the only best value there, set by one
-// unanswerable and one answerable question, so it is a rough setting; re-tune if the
-// embedding model or chunk size changes.
-export const MIN_SIMILARITY = 0.47;
-
 // The larger model is used when the flag `use_large_model` is on. After changing a model, run
 // `npm run eval:answers`: whether it admits that an answer is missing depends on the model.
 export const CHAT_MODEL = 'gpt-6-luna';
@@ -41,18 +34,20 @@ export class AgentService {
 
   /**
    * Embeds the query and returns the caller's best-matching chunks, as the search tool
-   * hands them to the model. Public so the retrieval eval (eval/) measures this exact code;
-   * the eval also passes its own `minSimilarity` to try other cut-offs.
+   * hands them to the model. Public so the retrieval eval (eval/) measures this exact code.
+   *
+   * There is no similarity cut-off: similarity levels differ between kinds of documents, so a
+   * fixed one hid right passages (all of a CV's, for most questions). The model judges whether
+   * the passages answer the question; `npm run eval:answers` checks that it does.
    */
   async searchKnowledgeBase(
     userId: string,
     query: string,
-    minSimilarity = MIN_SIMILARITY,
   ): Promise<SearchResult[]> {
     let results: SearchResult[];
     try {
       const embedding = await this.embeddings.embed(query);
-      results = await this.chunks.search({ userId, embedding, minSimilarity });
+      results = await this.chunks.search({ userId, embedding });
     } catch (error) {
       this.logger.error(
         `Knowledge base search failed: ${error instanceof Error ? error.message : error}`,
