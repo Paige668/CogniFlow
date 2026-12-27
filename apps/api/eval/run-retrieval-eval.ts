@@ -2,37 +2,50 @@
  * Retrieval eval: how often does the search tool hand the model the passage that answers a question?
  *
  * Usage, from apps/api with Docker running and OPENAI_API_KEY in apps/api/.env:
- *   npm run eval:retrieval -- <label>
+ *   npm run eval:retrieval -- <label>              pgvector, Markdown files
+ *   npm run eval:retrieval -- <label> azure        Azure AI Search, Markdown files
+ *   npm run eval:retrieval -- <label> azure pdf    Azure AI Search, the same documents as PDFs
+ * The azure runs also need the AZURE_* settings and the deployed function (apps/doc-functions).
  *
  * 1. Connects to a separate database, cogniflow_eval, and applies the migrations there,
  *    so the development data is never touched.
- * 2. Stores every file in eval/docs/ as a document of the user 'eval-user' and runs the real worker
- *    code (DocumentsProcessor.process) on it, without Redis.
- * 3. Asks every question in eval/questions.json through the real search code
- *    (AgentService.searchKnowledgeBase) with no similarity cut-off, and keeps the top 3.
- * 4. Prints hit rate@3 at the production cut-off, MIN_SIMILARITY, and writes every result to
- *    eval/results/<label>.json.
+ * 2. Stores every file in eval/docs/ (or eval/docs-pdf/) as a document of the user 'eval-user'.
+ *    pgvector: runs the real worker code (DocumentsProcessor.process) on it, without Redis.
+ *    azure: uploads it to Blob Storage and waits for the function; removes it again at the end.
+ * 3. Asks every question in eval/questions.json with no similarity cut-off and keeps the top 3.
+ *    pgvector and azure vector search use the real search code (AgentService.searchKnowledgeBase).
+ *    An azure run also tries hybrid search (keywords and vector), which only the eval has.
+ * 4. Prints hit rate@3 and writes every result to eval/results/<label>.json, or for azure to
+ *    <label>-vector.json and <label>-hybrid.json.
  *
- * Why one search without a cut-off is enough: the SQL keeps the rows above the cut-off and then
- * takes the 3 most similar. Taking the 3 most similar first and then dropping those at or below
- * the cut-off gives the same rows, so any cut-off can be applied afterwards to the saved top 3.
+ * Why one search without a cut-off is enough: the search keeps the chunks above the cut-off and
+ * then takes the 3 most similar. Taking the 3 most similar first and then dropping those at or
+ * below the cut-off gives the same chunks, so any cut-off can be applied afterwards.
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Logger } from '@nestjs/common';
+import { odata } from '@azure/search-documents';
 import type { Job } from 'bullmq';
 import { EMBEDDING_MODEL, EmbeddingService } from '../src/embedding.service';
 import { FeatureFlagsService } from '../src/feature-flags.service';
 import { AgentService, MIN_SIMILARITY } from '../src/documents/agent.service';
+import { AzureChunkSearch } from '../src/documents/azure-chunk-search';
+import {
+  createAzureDocuments,
+  type AzureDocuments,
+} from '../src/documents/azure-documents';
 import { SEARCH_LIMIT } from '../src/documents/chunk-search';
 import { PgvectorChunkSearch } from '../src/documents/pgvector-chunk-search';
 import {
   DocumentsProcessor,
   type ProcessDocumentJob,
 } from '../src/documents/documents.processor';
+import type { PrismaService } from '../src/prisma.service';
 import { connectToSeparateDatabase } from '../test/separate-database';
 
 const DOCS_DIR = join(__dirname, 'docs');
+const PDF_DIR = join(__dirname, 'docs-pdf');
 const RESULTS_DIR = join(__dirname, 'results');
 const EVAL_USER = 'eval-user';
 const TOP_K = SEARCH_LIMIT;
@@ -40,6 +53,9 @@ const TOP_K = SEARCH_LIMIT;
 const NO_CUTOFF = -2;
 // A labelled answer passage must be short, so it can fit whole in one returned piece of text.
 const MAX_EVIDENCE_CHARS = 200;
+// Candidates each half of a hybrid search passes on to the merged ranking.
+const HYBRID_CANDIDATES = 50;
+const INGEST_TIMEOUT_MS = 120_000;
 
 export interface Question {
   id: string;
@@ -47,12 +63,12 @@ export interface Question {
   doc: string | null; // null: the answer is in none of the documents
   section: string | null;
   question: string;
-  evidence: string | null; // exact text of the document that answers the question
+  evidence: string | null; // text of the document that answers the question (spaces = line breaks)
 }
 
 export interface Retrieved {
   document: string; // file name of the document the text came from
-  similarity: number;
+  similarity: number | null; // null for hybrid search, whose score is a rank and not a similarity
   containsEvidence: boolean; // the text given to the model contains the whole evidence
 }
 
@@ -61,10 +77,13 @@ export interface QuestionResult extends Question {
   top: Retrieved[];
 }
 
+export type SearchKind = 'pgvector' | 'azure-vector' | 'azure-hybrid';
+
 export interface EvalRun {
   label: string;
   createdAt: string;
   embeddingModel: string;
+  search?: SearchKind; // missing in results from before Azure was added: pgvector
   documents: { file: string; chars: number }[];
   results: QuestionResult[];
 }
@@ -78,10 +97,15 @@ export interface Score {
   balanced: number; // mean of hitRate and rejectRate
 }
 
-/** Scores the saved top 3 as if the search had used `cutoff` (results at or below it are dropped). */
+/**
+ * Scores the saved top 3 as if the search had used `cutoff` (results at or below it are dropped).
+ * Results without a similarity are always kept.
+ */
 export function score(results: QuestionResult[], cutoff: number): Score {
   const kept = (r: QuestionResult) =>
-    r.top.filter((item) => item.similarity > cutoff);
+    r.top.filter(
+      (item) => item.similarity === null || item.similarity > cutoff,
+    );
   const answerable = results.filter((r) => r.evidence !== null);
   const unanswerable = results.filter((r) => r.evidence === null);
   const share = (n: number, of: number) => (of === 0 ? 0 : n / of);
@@ -136,6 +160,9 @@ export function printScores(
   }
 }
 
+// A PDF breaks lines where the page ends, so line breaks and spaces count as the same.
+const oneLine = (text: string) => text.replace(/\s+/g, ' ');
+
 /** Checks the labels before spending anything on embeddings. */
 function loadQuestions(docs: Map<string, string>): QuestionResult[] {
   const questions = JSON.parse(
@@ -146,8 +173,9 @@ function loadQuestions(docs: Map<string, string>): QuestionResult[] {
     if (q.doc === null || q.evidence === null) {
       return { ...q, evidenceStart: null, top: [] };
     }
-    const content = docs.get(q.doc);
-    if (content === undefined) throw new Error(`${q.id}: no document ${q.doc}`);
+    const text = docs.get(q.doc);
+    if (text === undefined) throw new Error(`${q.id}: no document ${q.doc}`);
+    const content = oneLine(text);
     const start = content.indexOf(q.evidence);
     if (start === -1 || content.indexOf(q.evidence, start + 1) !== -1) {
       throw new Error(`${q.id}: evidence must occur exactly once in ${q.doc}`);
@@ -161,16 +189,140 @@ function loadQuestions(docs: Map<string, string>): QuestionResult[] {
   });
 }
 
+/** Runs the worker code on the document, as after an upload in pgvector mode. */
+export async function ingestWithWorker(
+  processor: DocumentsProcessor,
+  id: string,
+) {
+  await processor.process({
+    id: `eval-${id}`,
+    name: 'process-document',
+    data: { documentId: id },
+    attemptsMade: 0,
+    opts: { attempts: 1 },
+  } as unknown as Job<ProcessDocumentJob>);
+}
+
+/** Uploads the file, waits for the function, and for the index to show all of its chunks. */
+async function ingestWithAzure(
+  azure: AzureDocuments,
+  prisma: PrismaService,
+  id: string,
+  file: Buffer,
+) {
+  await azure.upload(EVAL_USER, id, file);
+  const deadline = Date.now() + INGEST_TIMEOUT_MS;
+  const pause = async (waitingFor: string) => {
+    if (Date.now() > deadline) throw new Error(`${id}: no ${waitingFor}`);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  };
+
+  let result = await azure.readResult(EVAL_USER, id);
+  while (!result) {
+    await pause('result file');
+    result = await azure.readResult(EVAL_USER, id);
+  }
+  await prisma.document.update({
+    where: { id },
+    data: {
+      status: result.status,
+      error: result.error,
+      content: result.text ?? '',
+    },
+  });
+  const indexed = async () =>
+    (
+      await azure.chunks.search('*', {
+        filter: odata`userId eq ${EVAL_USER} and documentId eq ${id}`,
+        includeTotalCount: true,
+        top: 0,
+      })
+    ).count ?? 0;
+  while ((await indexed()) < result.chunkCount) await pause('complete index');
+}
+
+/**
+ * Keyword search (BM25) and vector search in one request; Azure merges the two rankings. The
+ * keyword half weighs a word by how rare it is in the whole index, other users' chunks included,
+ * so results can shift a little with what else is stored there.
+ */
+async function hybridSearch(
+  azure: AzureDocuments,
+  names: Map<string, string>,
+  question: string,
+  embedding: number[],
+) {
+  // The question is plain text here: in the simple syntax, "-" or "?" could act as operators.
+  const plain = question.replace(/[^\p{L}\p{N}\s]/gu, ' ');
+  const response = await azure.chunks.search(plain, {
+    filter: odata`userId eq ${EVAL_USER}`,
+    searchFields: ['content'],
+    select: ['documentId', 'content'],
+    top: TOP_K,
+    vectorSearchOptions: {
+      filterMode: 'preFilter',
+      queries: [
+        {
+          kind: 'vector',
+          vector: embedding,
+          fields: ['embedding'],
+          kNearestNeighborsCount: HYBRID_CANDIDATES,
+        },
+      ],
+    },
+  });
+  const found: { document: string; content: string; similarity: null }[] = [];
+  for await (const { document } of response.results) {
+    found.push({
+      document: names.get(document.documentId) ?? document.documentId,
+      content: document.content,
+      similarity: null,
+    });
+  }
+  return found;
+}
+
+function save(run: EvalRun) {
+  mkdirSync(RESULTS_DIR, { recursive: true });
+  const out = join(RESULTS_DIR, `${run.label}.json`);
+  writeFileSync(out, JSON.stringify(run, null, 2) + '\n');
+
+  const about = `${run.label} (${run.search}): top ${TOP_K}, ${run.documents.length} documents, ${run.results.length} questions, ${EMBEDDING_MODEL}`;
+  printScores(run.results, NO_CUTOFF, `${about}, no cut-off`);
+  if (run.search !== 'azure-hybrid') {
+    printScores(
+      run.results,
+      MIN_SIMILARITY,
+      `${about}, cut-off ${MIN_SIMILARITY}`,
+    );
+  }
+  console.log(`Saved ${out}`);
+}
+
 async function main() {
-  const label = process.argv[2];
-  if (!label) throw new Error('Usage: npm run eval:retrieval -- <label>');
+  const [label, backend = 'pgvector', format = 'md'] = process.argv.slice(2);
+  if (
+    !label ||
+    !['pgvector', 'azure'].includes(backend) ||
+    !['md', 'pdf'].includes(format) ||
+    (backend === 'pgvector' && format === 'pdf') // only the function reads PDFs
+  ) {
+    throw new Error(
+      'Usage: npm run eval:retrieval -- <label> [pgvector | azure [md | pdf]]',
+    );
+  }
 
   Logger.overrideLogger(['error', 'warn']);
   const prisma = await connectToSeparateDatabase('cogniflow_eval');
   const embeddings = new EmbeddingService();
   const processor = new DocumentsProcessor(prisma, embeddings);
+  const azure = createAzureDocuments((name) =>
+    name === 'SEARCH_BACKEND' ? backend : process.env[name],
+  );
   const agent = new AgentService(
-    new PgvectorChunkSearch(prisma),
+    azure
+      ? new AzureChunkSearch(azure.chunks, prisma)
+      : new PgvectorChunkSearch(prisma),
     embeddings,
     new FeatureFlagsService(),
   );
@@ -179,68 +331,96 @@ async function main() {
   const docs = new Map(
     files.map((f) => [f, readFileSync(join(DOCS_DIR, f), 'utf-8')]),
   );
-  const results = loadQuestions(docs);
+  loadQuestions(docs); // stops on a wrong label before anything is uploaded or embedded
+  const names = new Map<string, string>(); // document ID -> file name
 
+  const runs = new Map<SearchKind, QuestionResult[]>();
   try {
-    // Start from an empty knowledge base, then ingest through the worker code.
+    // Start from an empty knowledge base.
     await prisma.document.deleteMany({ where: { userId: EVAL_USER } });
-    for (const [file, content] of docs) {
-      const doc = await prisma.document.create({
-        data: { userId: EVAL_USER, content, metadata: { originalName: file } },
+    for (const file of files) {
+      const { id } = await prisma.document.create({
+        data: {
+          userId: EVAL_USER,
+          content: azure ? '' : docs.get(file)!,
+          metadata: { originalName: file },
+        },
       });
-      const job = {
-        id: `eval-${file}`,
-        name: 'process-document',
-        data: { documentId: doc.id },
-        attemptsMade: 0,
-        opts: { attempts: 1 },
-      } as unknown as Job<ProcessDocumentJob>;
-      await processor.process(job);
-      const { status, error } = await prisma.document.findUniqueOrThrow({
-        where: { id: doc.id },
-      });
-      if (status !== 'READY') throw new Error(`${file}: ${status} ${error}`);
+      names.set(id, file);
     }
+    await Promise.all(
+      [...names].map(async ([id, file]) => {
+        if (azure) {
+          const path =
+            format === 'pdf'
+              ? join(PDF_DIR, file.replace(/\.md$/, '.pdf'))
+              : join(DOCS_DIR, file);
+          await ingestWithAzure(azure, prisma, id, readFileSync(path));
+        } else {
+          await ingestWithWorker(processor, id);
+        }
+        const doc = await prisma.document.findUniqueOrThrow({ where: { id } });
+        if (doc.status !== 'READY') {
+          throw new Error(`${file}: ${doc.status} ${doc.error}`);
+        }
+        docs.set(file, doc.content); // the text as extracted
+      }),
+    );
     console.log(`Ingested ${docs.size} documents.`);
 
-    for (const r of results) {
-      const found = await agent.searchKnowledgeBase(
-        EVAL_USER,
-        r.question,
-        NO_CUTOFF,
-      );
+    const vector = loadQuestions(docs);
+    runs.set(azure ? 'azure-vector' : 'pgvector', vector);
+    const keep = (
+      r: QuestionResult,
+      found: {
+        document: string;
+        content: string;
+        similarity: number | null;
+      }[],
+    ) => {
       r.top = found.slice(0, TOP_K).map((item) => ({
         document: item.document,
         similarity: item.similarity,
         containsEvidence:
-          r.evidence !== null && item.content.includes(r.evidence),
+          r.evidence !== null && oneLine(item.content).includes(r.evidence),
       }));
+    };
+    for (const r of vector) {
+      keep(
+        r,
+        await agent.searchKnowledgeBase(EVAL_USER, r.question, NO_CUTOFF),
+      );
+    }
+    if (azure) {
+      const hybrid = loadQuestions(docs);
+      runs.set('azure-hybrid', hybrid);
+      for (const r of hybrid) {
+        const embedding = await embeddings.embed(r.question);
+        keep(r, await hybridSearch(azure, names, r.question, embedding));
+      }
     }
   } finally {
+    if (azure) {
+      const removed = await Promise.allSettled(
+        [...names.keys()].map((id) => azure.remove(EVAL_USER, id)),
+      );
+      for (const r of removed) {
+        if (r.status === 'rejected') console.error('Not removed:', r.reason);
+      }
+    }
     await prisma.$disconnect();
   }
 
-  const run: EvalRun = {
-    label,
-    createdAt: new Date().toISOString(),
-    embeddingModel: EMBEDDING_MODEL,
-    documents: [...docs].map(([file, c]) => ({ file, chars: c.length })),
-    results,
-  };
-  mkdirSync(RESULTS_DIR, { recursive: true });
-  const out = join(RESULTS_DIR, `${label}.json`);
-  writeFileSync(out, JSON.stringify(run, null, 2) + '\n');
-
-  printScores(
-    results,
-    MIN_SIMILARITY,
-    `${label}: cut-off ${MIN_SIMILARITY}, top ${TOP_K}, ${docs.size} documents, ${results.length} questions, ${EMBEDDING_MODEL}`,
-  );
-  const late = results.filter((r) => (r.evidenceStart ?? 0) >= 500).length;
-  console.log(
-    `\n${late} of ${results.filter((r) => r.evidence).length} answers start at or after character 500 of their document.`,
-  );
-  console.log(`Saved ${out}`);
+  for (const [search, results] of runs) {
+    save({
+      label: azure ? `${label}-${search.replace('azure-', '')}` : label,
+      createdAt: new Date().toISOString(),
+      embeddingModel: EMBEDDING_MODEL,
+      search,
+      documents: [...docs].map(([file, c]) => ({ file, chars: c.length })),
+      results,
+    });
+  }
 }
 
 if (require.main === module) {

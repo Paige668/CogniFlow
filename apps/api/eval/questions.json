@@ -33,5 +33,18 @@
   { "id": "none-ledger-language", "split": "tune", "doc": null, "section": null, "question": "Which programming language is the ledger service written in?", "evidence": null },
   { "id": "none-consultant-rate", "split": "test", "doc": null, "section": null, "question": "What hourly rate does Nimbusgrid charge for professional services consultants?", "evidence": null },
   { "id": "none-ceo", "split": "tune", "doc": null, "section": null, "question": "Who is the CEO of Fernwood Labs?", "evidence": null },
-  { "id": "none-kestrel-outage", "split": "test", "doc": null, "section": null, "question": "What caused the Kestrel dashboard outage in June?", "evidence": null }
+  { "id": "none-kestrel-outage", "split": "test", "doc": null, "section": null, "question": "What caused the Kestrel dashboard outage in June?", "evidence": null },
+
+  { "id": "cv-tidemark", "split": "tune", "doc": "resume-elin-marsh.md", "section": "Work experience", "question": "What did Elin do at Tidemark Payments?", "evidence": "Replaced a nightly settlement batch with a Kafka stream" },
+  { "id": "cv-pinecrate-tech", "split": "test", "doc": "resume-elin-marsh.md", "section": "Work experience", "question": "Which technologies did Elin use at Pinecrate Logistics?", "evidence": "Built the parcel tracking API in Go with PostgreSQL and Redis" },
+  { "id": "cv-ferries", "split": "tune", "doc": "resume-elin-marsh.md", "section": "Work experience", "question": "What was Elin's job at Norrsken Ferries?", "evidence": "Planned routes and stood navigation watch on passenger ferries" },
+  { "id": "cv-load", "split": "test", "doc": "resume-elin-marsh.md", "section": "Work experience", "question": "How many requests per second did the connection pool handle after tuning?", "evidence": "tuned the pool to handle 2,300 requests per second" },
+  { "id": "cv-saltmap", "split": "tune", "doc": "resume-elin-marsh.md", "section": "Projects", "question": "What caused the forecast error in the Saltmap project?", "evidence": "the error came from air pressure, not from the model" },
+  { "id": "cv-competition", "split": "test", "doc": "resume-elin-marsh.md", "section": "Projects", "question": "What place did Elin get in the Green Grid Challenge?", "evidence": "Finished 41st of 1,268 teams" },
+  { "id": "cv-msc", "split": "tune", "doc": "resume-elin-marsh.md", "section": "Education", "question": "Which university did Elin get the master's degree from, and in which years?", "evidence": "Lakeshore Institute of Technology, Gothenburg M.Sc. Computer Science, 2019 to 2021" },
+  { "id": "cv-thesis", "split": "test", "doc": "resume-elin-marsh.md", "section": "Education", "question": "What was Elin's thesis about?", "evidence": "Thesis: detecting duplicate payments with locality-sensitive hashing." },
+  { "id": "cv-bsc", "split": "tune", "doc": "resume-elin-marsh.md", "section": "Education", "question": "What did Elin study before computer science?", "evidence": "B.Sc. Nautical Science, 2009 to 2012" },
+  { "id": "cv-languages", "split": "test", "doc": "resume-elin-marsh.md", "section": "Languages", "question": "Which languages does Elin speak?", "evidence": "Swedish native, English fluent, German basic" },
+  { "id": "none-cv-volvo", "split": "tune", "doc": null, "section": null, "question": "How many years did Elin work at Volvo?", "evidence": null },
+  { "id": "none-cv-salary", "split": "test", "doc": null, "section": null, "question": "What salary does Elin expect?", "evidence": null }
 ]

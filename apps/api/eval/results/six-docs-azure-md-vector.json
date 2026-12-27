@@ -1,0 +1,1126 @@
+{
+  "label": "six-docs-azure-md-vector",
+  "createdAt": "2026-12-27T01:29:21.251Z",
+  "embeddingModel": "text-embedding-3-small",
+  "search": "azure-vector",
+  "documents": [
+    {
+      "file": "onboarding-handbook.md",
+      "chars": 4479
+    },
+    {
+      "file": "postmortem-ledger-outage.md",
+      "chars": 3402
+    },
+    {
+      "file": "product-roadmap-2027.md",
+      "chars": 3253
+    },
+    {
+      "file": "q3-planning-meeting.md",
+      "chars": 956
+    },
+    {
+      "file": "resume-elin-marsh.md",
+      "chars": 2512
+    },
+    {
+      "file": "vendor-contract-nimbusgrid.md",
+      "chars": 3325
+    }
+  ],
+  "results": [
+    {
+      "id": "hb-laptop",
+      "split": "tune",
+      "doc": "onboarding-handbook.md",
+      "section": "Your first day",
+      "question": "Where do I pick up my laptop on my first day?",
+      "evidence": "Your laptop is waiting for you at the IT desk on floor 3, room 3.14.",
+      "evidenceStart": 625,
+      "top": [
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.5845527199334015,
+          "containsEvidence": true
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.4842462483237848,
+          "containsEvidence": true
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.32801195270815264,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "hb-prod-access",
+      "split": "test",
+      "doc": "onboarding-handbook.md",
+      "section": "Accounts and access",
+      "question": "When can a new engineer get access to production?",
+      "evidence": "You can request it only after 30 days at the company and after completing the Prod Safety course",
+      "evidenceStart": 1696,
+      "top": [
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.5159794142600429,
+          "containsEvidence": true
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.5046090342190912,
+          "containsEvidence": false
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.4494895642119865,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "hb-approvals",
+      "split": "tune",
+      "doc": "onboarding-handbook.md",
+      "section": "Code review",
+      "question": "How many approvals does a pull request need before it can be merged?",
+      "evidence": "Every pull request needs two approvals before it can be merged",
+      "evidenceStart": 1994,
+      "top": [
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.6349699406730636,
+          "containsEvidence": true
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.3447735961462093,
+          "containsEvidence": false
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.27315377862618884,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "hb-oncall-pay",
+      "split": "test",
+      "doc": "onboarding-handbook.md",
+      "section": "On-call",
+      "question": "How much is the on-call allowance per week?",
+      "evidence": "Each week as primary on-call earns an allowance of 250 EUR",
+      "evidenceStart": 3095,
+      "top": [
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.5645580335191489,
+          "containsEvidence": true
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.47788642962690564,
+          "containsEvidence": true
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.29584870790226536,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "hb-expense-deadline",
+      "split": "tune",
+      "doc": "onboarding-handbook.md",
+      "section": "Expenses",
+      "question": "What is the deadline for submitting an expense claim?",
+      "evidence": "Claims must be submitted within 60 days of the purchase",
+      "evidenceStart": 3628,
+      "top": [
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.42604071565095514,
+          "containsEvidence": true
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.34775495421546365,
+          "containsEvidence": true
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.2976718278987074,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "pm-duration",
+      "split": "tune",
+      "doc": "postmortem-ledger-outage.md",
+      "section": "Summary",
+      "question": "How long did the ledger outage last?",
+      "evidence": "returned errors for 47 minutes",
+      "evidenceStart": 248,
+      "top": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.6423428817358461,
+          "containsEvidence": true
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.6083621237696564,
+          "containsEvidence": false
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.47791284102743337,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "pm-impact",
+      "split": "test",
+      "doc": "postmortem-ledger-outage.md",
+      "section": "Impact",
+      "question": "How many card payments failed and how many merchants were affected by the outage?",
+      "evidence": "During the outage 3,180 card payments failed, affecting 212 merchants.",
+      "evidenceStart": 603,
+      "top": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.6801173270105674,
+          "containsEvidence": true
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.6050638692431509,
+          "containsEvidence": true
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.5001130164842078,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "pm-rollback",
+      "split": "test",
+      "doc": "postmortem-ledger-outage.md",
+      "section": "Timeline (UTC)",
+      "question": "Why did the rollback to the previous version fail?",
+      "evidence": "It fails, because v4.17 also reads `settled_at_legacy`, which no longer exists.",
+      "evidenceStart": 1434,
+      "top": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.4182584851930409,
+          "containsEvidence": false
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.3973641383878632,
+          "containsEvidence": false
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.3925869711715617,
+          "containsEvidence": true
+        }
+      ]
+    },
+    {
+      "id": "pm-ci-owner",
+      "split": "tune",
+      "doc": "postmortem-ledger-outage.md",
+      "section": "Action items",
+      "question": "Who owns the CI check for dropped columns, and when is it due?",
+      "evidence": "Owner: Sara Voss. Due: 15 October 2026.",
+      "evidenceStart": 3092,
+      "top": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.4783857742460098,
+          "containsEvidence": true
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.43673888724572785,
+          "containsEvidence": true
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.3406425264447652,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "pm-status-page",
+      "split": "test",
+      "doc": "postmortem-ledger-outage.md",
+      "section": "What went badly",
+      "question": "How late was the status page updated during the ledger incident?",
+      "evidence": "The status page was updated 25 minutes after the incident was declared",
+      "evidenceStart": 2465,
+      "top": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.5757915323400713,
+          "containsEvidence": false
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.5729113165706545,
+          "containsEvidence": false
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.5190043728469285,
+          "containsEvidence": true
+        }
+      ]
+    },
+    {
+      "id": "vc-term",
+      "split": "tune",
+      "doc": "vendor-contract-nimbusgrid.md",
+      "section": "Parties and term",
+      "question": "How long is the initial term of the Nimbusgrid contract?",
+      "evidence": "The initial term is 36 months.",
+      "evidenceStart": 452,
+      "top": [
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.6726492312594927,
+          "containsEvidence": false
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.6421937478181752,
+          "containsEvidence": true
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.6357435942295446,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "vc-discount",
+      "split": "test",
+      "doc": "vendor-contract-nimbusgrid.md",
+      "section": "Pricing",
+      "question": "What discount do we get on compute from our hosting provider?",
+      "evidence": "we get a 22% discount on the list price for compute and managed databases",
+      "evidenceStart": 789,
+      "top": [
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.4670142865070581,
+          "containsEvidence": true
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.44268934841873175,
+          "containsEvidence": false
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.3956269668410106,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "vc-credit",
+      "split": "tune",
+      "doc": "vendor-contract-nimbusgrid.md",
+      "section": "Service levels",
+      "question": "What service credit do we get if uptime drops below 99%?",
+      "evidence": "below 99.0%, the credit is 25%",
+      "evidenceStart": 1498,
+      "top": [
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.5168163290453651,
+          "containsEvidence": true
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.3706016387250375,
+          "containsEvidence": false
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.3425126639491167,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "vc-tam",
+      "split": "test",
+      "doc": "vendor-contract-nimbusgrid.md",
+      "section": "Support",
+      "question": "Who is our technical account manager at the hosting provider?",
+      "evidence": "Our named technical account manager at Nimbusgrid is Hendrik Aalto",
+      "evidenceStart": 1988,
+      "top": [
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.3826658002068246,
+          "containsEvidence": true
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.34727544224843276,
+          "containsEvidence": false
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.34114790905841086,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "vc-notice",
+      "split": "tune",
+      "doc": "vendor-contract-nimbusgrid.md",
+      "section": "Termination",
+      "question": "How much notice do we need to give to cancel the hosting contract?",
+      "evidence": "by giving 90 days' written notice before the renewal date",
+      "evidenceStart": 2583,
+      "top": [
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.47395297150351334,
+          "containsEvidence": true
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.41127385492165924,
+          "containsEvidence": false
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.3610729924004592,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "rm-instant-ga",
+      "split": "tune",
+      "doc": "product-roadmap-2027.md",
+      "section": "Q1: Instant payouts",
+      "question": "When are instant payouts planned to be generally available?",
+      "evidence": "the target date for general availability is 15 March 2027",
+      "evidenceStart": 986,
+      "top": [
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.5807610810626693,
+          "containsEvidence": true
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.5181827936216719,
+          "containsEvidence": false
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.4551444231408861,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "rm-currencies",
+      "split": "test",
+      "doc": "product-roadmap-2027.md",
+      "section": "Q2: Multi-currency wallets",
+      "question": "Which currencies will the multi-currency wallets support at launch?",
+      "evidence": "At launch the wallets support EUR, GBP, SEK and PLN.",
+      "evidenceStart": 1320,
+      "top": [
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.5990601094274148,
+          "containsEvidence": true
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.5326513683833032,
+          "containsEvidence": true
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.36096838970192513,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "rm-csv-reports",
+      "split": "test",
+      "doc": "product-roadmap-2027.md",
+      "section": "Q3: Merchant analytics dashboard",
+      "question": "What happens to the monthly CSV reports when the analytics dashboard launches?",
+      "evidence": "The CSV reports remain available until 31 December 2027 for merchants who rely on them.",
+      "evidenceStart": 1979,
+      "top": [
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.5050853259923056,
+          "containsEvidence": true
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.396969991149992,
+          "containsEvidence": false
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.3233502814675715,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "rm-fraud-goal",
+      "split": "tune",
+      "doc": "product-roadmap-2027.md",
+      "section": "Q4: Fraud scoring v2",
+      "question": "What is the goal of fraud scoring v2?",
+      "evidence": "The goal is to cut false declines, legitimate payments we block by mistake, by 30% without increasing fraud losses.",
+      "evidenceStart": 2246,
+      "top": [
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.570662242199282,
+          "containsEvidence": true
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.43814572912511474,
+          "containsEvidence": false
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.23990298345244798,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "rm-instant-fee",
+      "split": "test",
+      "doc": "product-roadmap-2027.md",
+      "section": "Q1: Instant payouts",
+      "question": "What fee do merchants pay for an instant payout?",
+      "evidence": "Instant payouts carry a fee of 1% of the payout amount, with a minimum of 0.50 EUR.",
+      "evidenceStart": 810,
+      "top": [
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.5377998479019404,
+          "containsEvidence": true
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.44466281378538874,
+          "containsEvidence": false
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.4267383990049436,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "q3-owner-deadline",
+      "split": "tune",
+      "doc": "q3-planning-meeting.md",
+      "section": "Decisions",
+      "question": "Who owns the Harbor Lantern data migration and what is the deadline?",
+      "evidence": "Lin Haldane owns the data migration. The deadline is 7 November 2026.",
+      "evidenceStart": 274,
+      "top": [
+        {
+          "document": "q3-planning-meeting.md",
+          "similarity": 0.5393180666168536,
+          "containsEvidence": true
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.4608486849568123,
+          "containsEvidence": false
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.42750962466321596,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "q3-slip-risk",
+      "split": "test",
+      "doc": "q3-planning-meeting.md",
+      "section": "Risks",
+      "question": "What could make the data migration deadline slip?",
+      "evidence": "If the audit slips, the migration deadline slips with it.",
+      "evidenceStart": 593,
+      "top": [
+        {
+          "document": "q3-planning-meeting.md",
+          "similarity": 0.48120683305045797,
+          "containsEvidence": false
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.4742579858862761,
+          "containsEvidence": false
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.4662651962444355,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "q3-audit-budget",
+      "split": "tune",
+      "doc": "q3-planning-meeting.md",
+      "section": "Decisions",
+      "question": "How much of the Q3 budget is reserved for the security audit?",
+      "evidence": "9,500 EUR is reserved for the external security audit",
+      "evidenceStart": 216,
+      "top": [
+        {
+          "document": "q3-planning-meeting.md",
+          "similarity": 0.45538089689234984,
+          "containsEvidence": true
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.33500138444634886,
+          "containsEvidence": false
+        },
+        {
+          "document": "q3-planning-meeting.md",
+          "similarity": 0.3295824106364176,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "q3-backup-reviewer",
+      "split": "test",
+      "doc": "q3-planning-meeting.md",
+      "section": "Risks",
+      "question": "Who is the backup reviewer for the migration while Yuki is on leave?",
+      "evidence": "Tomas Okafor is the backup reviewer for the migration",
+      "evidenceStart": 703,
+      "top": [
+        {
+          "document": "q3-planning-meeting.md",
+          "similarity": 0.6632176612902083,
+          "containsEvidence": true
+        },
+        {
+          "document": "q3-planning-meeting.md",
+          "similarity": 0.44411808956994325,
+          "containsEvidence": true
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.4240860171673766,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "none-hiring-budget",
+      "split": "test",
+      "doc": null,
+      "section": null,
+      "question": "What is the hiring budget for 2027?",
+      "evidence": null,
+      "evidenceStart": null,
+      "top": [
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.33803558465249006,
+          "containsEvidence": false
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.32128237910547197,
+          "containsEvidence": false
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.28272860823362245,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "none-parental-leave",
+      "split": "tune",
+      "doc": null,
+      "section": null,
+      "question": "How many weeks of parental leave do employees get?",
+      "evidence": null,
+      "evidenceStart": null,
+      "top": [
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.40728647325921585,
+          "containsEvidence": false
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.2763406518989968,
+          "containsEvidence": false
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.2720134257644873,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "none-ledger-language",
+      "split": "tune",
+      "doc": null,
+      "section": null,
+      "question": "Which programming language is the ledger service written in?",
+      "evidence": null,
+      "evidenceStart": null,
+      "top": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.402237021555069,
+          "containsEvidence": false
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.35226851432290585,
+          "containsEvidence": false
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.3431363329060615,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "none-consultant-rate",
+      "split": "test",
+      "doc": null,
+      "section": null,
+      "question": "What hourly rate does Nimbusgrid charge for professional services consultants?",
+      "evidence": null,
+      "evidenceStart": null,
+      "top": [
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.6241436239960636,
+          "containsEvidence": false
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.5588374429885099,
+          "containsEvidence": false
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.5335838265440831,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "none-ceo",
+      "split": "tune",
+      "doc": null,
+      "section": null,
+      "question": "Who is the CEO of Fernwood Labs?",
+      "evidence": null,
+      "evidenceStart": null,
+      "top": [
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.4602716204039876,
+          "containsEvidence": false
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.38873672834668405,
+          "containsEvidence": false
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.3863504612818913,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "none-kestrel-outage",
+      "split": "test",
+      "doc": null,
+      "section": null,
+      "question": "What caused the Kestrel dashboard outage in June?",
+      "evidence": null,
+      "evidenceStart": null,
+      "top": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.42489720879184567,
+          "containsEvidence": false
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.39427862204377684,
+          "containsEvidence": false
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.3688430758530379,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "cv-tidemark",
+      "split": "tune",
+      "doc": "resume-elin-marsh.md",
+      "section": "Work experience",
+      "question": "What did Elin do at Tidemark Payments?",
+      "evidence": "Replaced a nightly settlement batch with a Kafka stream",
+      "evidenceStart": 757,
+      "top": [
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.618163085498119,
+          "containsEvidence": false
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.43174720768669683,
+          "containsEvidence": true
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.36812448416414933,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "cv-pinecrate-tech",
+      "split": "test",
+      "doc": "resume-elin-marsh.md",
+      "section": "Work experience",
+      "question": "Which technologies did Elin use at Pinecrate Logistics?",
+      "evidence": "Built the parcel tracking API in Go with PostgreSQL and Redis",
+      "evidenceStart": 1169,
+      "top": [
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.47399614659610956,
+          "containsEvidence": false
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.38921612410767614,
+          "containsEvidence": true
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.384942313288793,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "cv-ferries",
+      "split": "tune",
+      "doc": "resume-elin-marsh.md",
+      "section": "Work experience",
+      "question": "What was Elin's job at Norrsken Ferries?",
+      "evidence": "Planned routes and stood navigation watch on passenger ferries",
+      "evidenceStart": 1428,
+      "top": [
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.48583682045113585,
+          "containsEvidence": false
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.43388361703662115,
+          "containsEvidence": true
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.3104319993906741,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "cv-load",
+      "split": "test",
+      "doc": "resume-elin-marsh.md",
+      "section": "Work experience",
+      "question": "How many requests per second did the connection pool handle after tuning?",
+      "evidence": "tuned the pool to handle 2,300 requests per second",
+      "evidenceStart": 976,
+      "top": [
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.25336450029719004,
+          "containsEvidence": false
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "similarity": 0.2523919031429458,
+          "containsEvidence": false
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.236429359190383,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "cv-saltmap",
+      "split": "tune",
+      "doc": "resume-elin-marsh.md",
+      "section": "Projects",
+      "question": "What caused the forecast error in the Saltmap project?",
+      "evidence": "the error came from air pressure, not from the model",
+      "evidenceStart": 1846,
+      "top": [
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.36237052369130707,
+          "containsEvidence": true
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.35692865932115203,
+          "containsEvidence": true
+        },
+        {
+          "document": "q3-planning-meeting.md",
+          "similarity": 0.28169453099453623,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "cv-competition",
+      "split": "test",
+      "doc": "resume-elin-marsh.md",
+      "section": "Projects",
+      "question": "What place did Elin get in the Green Grid Challenge?",
+      "evidence": "Finished 41st of 1,268 teams",
+      "evidenceStart": 2020,
+      "top": [
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.38049520245996304,
+          "containsEvidence": false
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.3345618715261043,
+          "containsEvidence": true
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.319456949318603,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "cv-msc",
+      "split": "tune",
+      "doc": "resume-elin-marsh.md",
+      "section": "Education",
+      "question": "Which university did Elin get the master's degree from, and in which years?",
+      "evidence": "Lakeshore Institute of Technology, Gothenburg M.Sc. Computer Science, 2019 to 2021",
+      "evidenceStart": 2223,
+      "top": [
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.40051951126274177,
+          "containsEvidence": false
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.3534516839331956,
+          "containsEvidence": true
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.19839247965782425,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "cv-thesis",
+      "split": "test",
+      "doc": "resume-elin-marsh.md",
+      "section": "Education",
+      "question": "What was Elin's thesis about?",
+      "evidence": "Thesis: detecting duplicate payments with locality-sensitive hashing.",
+      "evidenceStart": 2306,
+      "top": [
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.3644768560063836,
+          "containsEvidence": false
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.22228400772915347,
+          "containsEvidence": true
+        },
+        {
+          "document": "q3-planning-meeting.md",
+          "similarity": 0.1741522771607631,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "cv-bsc",
+      "split": "tune",
+      "doc": "resume-elin-marsh.md",
+      "section": "Education",
+      "question": "What did Elin study before computer science?",
+      "evidence": "B.Sc. Nautical Science, 2009 to 2012",
+      "evidenceStart": 2400,
+      "top": [
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.44472401394336014,
+          "containsEvidence": false
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.3832421104640127,
+          "containsEvidence": true
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.2626241637358582,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "cv-languages",
+      "split": "test",
+      "doc": "resume-elin-marsh.md",
+      "section": "Languages",
+      "question": "Which languages does Elin speak?",
+      "evidence": "Swedish native, English fluent, German basic",
+      "evidenceStart": 2450,
+      "top": [
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.46053449318717243,
+          "containsEvidence": false
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.3085447751032675,
+          "containsEvidence": true
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "similarity": 0.24995953906454327,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "none-cv-volvo",
+      "split": "tune",
+      "doc": null,
+      "section": null,
+      "question": "How many years did Elin work at Volvo?",
+      "evidence": null,
+      "evidenceStart": null,
+      "top": [
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.47396685114169235,
+          "containsEvidence": false
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.32752007184973775,
+          "containsEvidence": false
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.3076999230426538,
+          "containsEvidence": false
+        }
+      ]
+    },
+    {
+      "id": "none-cv-salary",
+      "split": "test",
+      "doc": null,
+      "section": null,
+      "question": "What salary does Elin expect?",
+      "evidence": null,
+      "evidenceStart": null,
+      "top": [
+        {
+          "document": "resume-elin-marsh.md",
+          "similarity": 0.4523092242834539,
+          "containsEvidence": false
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "similarity": 0.3293278132319477,
+          "containsEvidence": false
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "similarity": 0.27505491362682477,
+          "containsEvidence": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1857 @@
+{
+  "label": "six-docs-answers-gpt-4o",
+  "createdAt": "2026-12-27T01:31:38.380Z",
+  "chatModel": "gpt-4o",
+  "results": [
+    {
+      "id": "hb-laptop",
+      "cutoff": 0.47,
+      "question": "Where do I pick up my laptop on my first day?",
+      "evidence": "Your laptop is waiting for you at the IT desk on floor 3, room 3.14.",
+      "queries": [
+        "pick up laptop first day"
+      ],
+      "found": [
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 1,
+          "similarity": 0.5049660665820147
+        }
+      ],
+      "answer": "You can pick up your laptop at the IT desk located on floor 3, room 3.14. Make sure to run the `fern-setup` script from the IT desk's USB stick to complete the setup process. This information is from the onboarding handbook.",
+      "correct": true
+    },
+    {
+      "id": "hb-prod-access",
+      "cutoff": 0.47,
+      "question": "When can a new engineer get access to production?",
+      "evidence": "You can request it only after 30 days at the company and after completing the Prod Safety course",
+      "queries": [
+        "engineer access to production"
+      ],
+      "found": [
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 3,
+          "similarity": 0.49806795624772626
+        }
+      ],
+      "answer": "A new engineer can get access to production after their request is approved by their manager and one staff engineer. Access is reviewed every quarter and will be removed automatically if not used for 90 days. \n\nThis information is from the \"onboarding-handbook.md\" document.",
+      "correct": false
+    },
+    {
+      "id": "hb-approvals",
+      "cutoff": 0.47,
+      "question": "How many approvals does a pull request need before it can be merged?",
+      "evidence": "Every pull request needs two approvals before it can be merged",
+      "queries": [
+        "approvals required for pull request merge"
+      ],
+      "found": [
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 3,
+          "similarity": 0.6151397499277624
+        }
+      ],
+      "answer": "A pull request requires two approvals before it can be merged. At least one of these approvals must come from a code owner of the files that were changed. \n\nReference: onboarding-handbook.md",
+      "correct": true
+    },
+    {
+      "id": "hb-oncall-pay",
+      "cutoff": 0.47,
+      "question": "How much is the on-call allowance per week?",
+      "evidence": "Each week as primary on-call earns an allowance of 250 EUR",
+      "queries": [
+        "on-call allowance per week"
+      ],
+      "found": [
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 5,
+          "similarity": 0.5505594012507815
+        }
+      ],
+      "answer": "The on-call allowance is 250 EUR per week, paid with the following month's salary (regardless of whether you were paged). \n\n(Document: onboarding-handbook.md)",
+      "correct": true
+    },
+    {
+      "id": "hb-expense-deadline",
+      "cutoff": 0.47,
+      "question": "What is the deadline for submitting an expense claim?",
+      "evidence": "Claims must be submitted within 60 days of the purchase",
+      "queries": [
+        "deadline for submitting an expense claim"
+      ],
+      "found": [],
+      "answer": "I couldn't find information about the deadline for submitting an expense claim in the documents. If you have specific guidelines or policies from your organization, I recommend checking those.",
+      "correct": false
+    },
+    {
+      "id": "pm-duration",
+      "cutoff": 0.47,
+      "question": "How long did the ledger outage last?",
+      "evidence": "returned errors for 47 minutes",
+      "queries": [
+        "ledger outage duration"
+      ],
+      "found": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 1,
+          "similarity": 0.4970549450195061
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 0,
+          "similarity": 0.48225437824215245
+        }
+      ],
+      "answer": "The ledger outage lasted for 47 minutes on 12 August 2026. This was due to a database migration error, and service was restored by deploying a hotfix that added the removed column back.\n\n(Document: postmortem-ledger-outage.md)",
+      "correct": true
+    },
+    {
+      "id": "pm-impact",
+      "cutoff": 0.47,
+      "question": "How many card payments failed and how many merchants were affected by the outage?",
+      "evidence": "During the outage 3,180 card payments failed, affecting 212 merchants.",
+      "queries": [
+        "card payments failed during outage",
+        "merchants affected by outage"
+      ],
+      "found": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 1,
+          "similarity": 0.6264468629162366
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 0,
+          "similarity": 0.5769982216703027
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 1,
+          "similarity": 0.542342300816631
+        }
+      ],
+      "answer": "During the outage, 3,180 card payments failed, affecting 212 merchants. Four merchants with high volume requested a written incident report. This information is detailed in the \"postmortem-ledger-outage.md\" document.",
+      "correct": true
+    },
+    {
+      "id": "pm-rollback",
+      "cutoff": 0.47,
+      "question": "Why did the rollback to the previous version fail?",
+      "evidence": "It fails, because v4.17 also reads `settled_at_legacy`, which no longer exists.",
+      "queries": [
+        "rollback to previous version fail"
+      ],
+      "found": [],
+      "answer": "I couldn't find specific information about the rollback failure in the documents. Generally, rollbacks can fail due to issues like mismatched dependencies, database schema changes, or files in use. If you have more details or context, I may be able to assist further.",
+      "correct": false
+    },
+    {
+      "id": "pm-ci-owner",
+      "cutoff": 0.47,
+      "question": "Who owns the CI check for dropped columns, and when is it due?",
+      "evidence": "Owner: Sara Voss. Due: 15 October 2026.",
+      "queries": [
+        "CI check for dropped columns ownership and due date"
+      ],
+      "found": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 5,
+          "similarity": 0.47520870894602096
+        }
+      ],
+      "answer": "The CI check for dropped columns is owned by Sara Voss and is due on 15 October 2026. \n\n(Document: postmortem-ledger-outage.md)",
+      "correct": true
+    },
+    {
+      "id": "pm-status-page",
+      "cutoff": 0.47,
+      "question": "How late was the status page updated during the ledger incident?",
+      "evidence": "The status page was updated 25 minutes after the incident was declared",
+      "queries": [
+        "status page updated ledger incident"
+      ],
+      "found": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 1,
+          "similarity": 0.541636698428527
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 0,
+          "similarity": 0.524055410621536
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 3,
+          "similarity": 0.5031741890618466
+        }
+      ],
+      "answer": "The status page was updated 25 minutes after the incident was declared during the ledger service outage. This means that merchants learned about the problem from their own monitoring systems before it was publicly communicated. \n\n(Source: postmortem-ledger-outage.md)",
+      "correct": true
+    },
+    {
+      "id": "vc-term",
+      "cutoff": 0.47,
+      "question": "How long is the initial term of the Nimbusgrid contract?",
+      "evidence": "The initial term is 36 months.",
+      "queries": [
+        "initial term of Nimbusgrid contract"
+      ],
+      "found": [
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 4,
+          "similarity": 0.6125201413417877
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 0,
+          "similarity": 0.6021756899101383
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 2,
+          "similarity": 0.5686286297631651
+        }
+      ],
+      "answer": "The initial term of the Nimbusgrid contract is 36 months. After this period, it automatically renews for 12-month periods unless either party gives notice to terminate (as per the termination clause).\n\nThis information is from the document \"vendor-contract-nimbusgrid.md.\"",
+      "correct": true
+    },
+    {
+      "id": "vc-discount",
+      "cutoff": 0.47,
+      "question": "What discount do we get on compute from our hosting provider?",
+      "evidence": "we get a 22% discount on the list price for compute and managed databases",
+      "queries": [
+        "discount on compute from hosting provider"
+      ],
+      "found": [],
+      "answer": "I couldn't find information about the discount on compute from your hosting provider in the documents. You might want to check your hosting provider's terms or contact them directly for details.",
+      "correct": false
+    },
+    {
+      "id": "vc-credit",
+      "cutoff": 0.47,
+      "question": "What service credit do we get if uptime drops below 99%?",
+      "evidence": "below 99.0%, the credit is 25%",
+      "queries": [
+        "service credit uptime below 99%"
+      ],
+      "found": [],
+      "answer": "I couldn't find specific information about service credits for uptime below 99% in the documents. However, typically in cloud services, a service credit is a percentage of the fees you pay, depending on the severity of the downtime. You should refer to your specific contractual agreements or service level agreements (SLA) for precise details.",
+      "correct": false
+    },
+    {
+      "id": "vc-tam",
+      "cutoff": 0.47,
+      "question": "Who is our technical account manager at the hosting provider?",
+      "evidence": "Our named technical account manager at Nimbusgrid is Hendrik Aalto",
+      "queries": [
+        "technical account manager hosting provider"
+      ],
+      "found": [],
+      "answer": "I couldn't find information about the technical account manager at the hosting provider in the documents. If you have any specific details or context, providing that could help in locating the information.",
+      "correct": false
+    },
+    {
+      "id": "vc-notice",
+      "cutoff": 0.47,
+      "question": "How much notice do we need to give to cancel the hosting contract?",
+      "evidence": "by giving 90 days' written notice before the renewal date",
+      "queries": [
+        "notice required to cancel hosting contract"
+      ],
+      "found": [],
+      "answer": "I couldn't find specific information in the documents about the notice required to cancel the hosting contract. You may want to check your contract or contact your service provider for precise details.",
+      "correct": false
+    },
+    {
+      "id": "rm-instant-ga",
+      "cutoff": 0.47,
+      "question": "When are instant payouts planned to be generally available?",
+      "evidence": "the target date for general availability is 15 March 2027",
+      "queries": [
+        "instant payouts general availability"
+      ],
+      "found": [
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 1,
+          "similarity": 0.4757323930869183
+        }
+      ],
+      "answer": "Instant payouts are planned to be generally available on 15 March 2027, following a pilot with 20 merchants starting in January of that year. This initiative is contingent on the certification of the real-time transfer scheme by the banking partner. \n\n(Source: product-roadmap-2027.md)",
+      "correct": true
+    },
+    {
+      "id": "rm-currencies",
+      "cutoff": 0.47,
+      "question": "Which currencies will the multi-currency wallets support at launch?",
+      "evidence": "At launch the wallets support EUR, GBP, SEK and PLN.",
+      "queries": [
+        "currencies supported by multi-currency wallets at launch"
+      ],
+      "found": [
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 2,
+          "similarity": 0.6107638183213926
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 1,
+          "similarity": 0.5621289718792959
+        }
+      ],
+      "answer": "The multi-currency wallets will support EUR, GBP, SEK, and PLN at launch. However, the launch of PLN depends on a banking partner obtaining an e-money license in Poland. If delayed, PLN will launch later than the other currencies (EUR, GBP, and SEK) instead of postponing the entire release. \n\n(Document: product-roadmap-2027.md)",
+      "correct": true
+    },
+    {
+      "id": "rm-csv-reports",
+      "cutoff": 0.47,
+      "question": "What happens to the monthly CSV reports when the analytics dashboard launches?",
+      "evidence": "The CSV reports remain available until 31 December 2027 for merchants who rely on them.",
+      "queries": [
+        "monthly CSV reports analytics dashboard launch"
+      ],
+      "found": [],
+      "answer": "I couldn't find specific information in the documents about what happens to the monthly CSV reports when the analytics dashboard launches. Generally, the introduction of an analytics dashboard might replace or supplement CSV reports by providing more interactive and real-time data insights. If you have specific details about the system or need integration options, consulting documentation or support for the analytics tool in use would be beneficial.",
+      "correct": false
+    },
+    {
+      "id": "rm-fraud-goal",
+      "cutoff": 0.47,
+      "question": "What is the goal of fraud scoring v2?",
+      "evidence": "The goal is to cut false declines, legitimate payments we block by mistake, by 30% without increasing fraud losses.",
+      "queries": [
+        "goal of fraud scoring v2"
+      ],
+      "found": [
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 3,
+          "similarity": 0.5612784679716987
+        }
+      ],
+      "answer": "The goal of fraud scoring v2 is to reduce false declines (legitimate payments blocked by mistake) by 30% without increasing fraud losses. This is achieved using a gradient-boosted model trained on two years of labeled transactions instead of the current hand-written rules (product-roadmap-2027.md).",
+      "correct": true
+    },
+    {
+      "id": "rm-instant-fee",
+      "cutoff": 0.47,
+      "question": "What fee do merchants pay for an instant payout?",
+      "evidence": "Instant payouts carry a fee of 1% of the payout amount, with a minimum of 0.50 EUR.",
+      "queries": [
+        "instant payout merchant fee"
+      ],
+      "found": [],
+      "answer": "I couldn't find information on the instant payout merchant fee in the documents. You might need to check with CogniFlow or related resources for specific details on this fee.",
+      "correct": false
+    },
+    {
+      "id": "q3-owner-deadline",
+      "cutoff": 0.47,
+      "question": "Who owns the Harbor Lantern data migration and what is the deadline?",
+      "evidence": "Lin Haldane owns the data migration. The deadline is 7 November 2026.",
+      "queries": [
+        "Harbor Lantern data migration ownership and deadline"
+      ],
+      "found": [
+        {
+          "document": "q3-planning-meeting.md",
+          "chunk": 0,
+          "similarity": 0.557987611434665
+        }
+      ],
+      "answer": "Lin Haldane owns the Harbor Lantern data migration, and the deadline is 7 November 2026. \n\nReference: \"q3-planning-meeting.md\"",
+      "correct": true
+    },
+    {
+      "id": "q3-slip-risk",
+      "cutoff": 0.47,
+      "question": "What could make the data migration deadline slip?",
+      "evidence": "If the audit slips, the migration deadline slips with it.",
+      "queries": [
+        "data migration deadline slip reasons"
+      ],
+      "found": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 5,
+          "similarity": 0.48473181521010034
+        },
+        {
+          "document": "q3-planning-meeting.md",
+          "chunk": 1,
+          "similarity": 0.47493858746144757
+        }
+      ],
+      "answer": "The data migration deadline could slip due to delays in related processes, such as an audit. If the audit slips, the migration deadline may also slip (\"q3-planning-meeting.md\").",
+      "correct": true
+    },
+    {
+      "id": "q3-audit-budget",
+      "cutoff": 0.47,
+      "question": "How much of the Q3 budget is reserved for the security audit?",
+      "evidence": "9,500 EUR is reserved for the external security audit",
+      "queries": [
+        "Q3 budget security audit"
+      ],
+      "found": [],
+      "answer": "I couldn't find specific information about the Q3 budget for the security audit in the documents. If you have more details or another query, feel free to ask!",
+      "correct": false
+    },
+    {
+      "id": "q3-backup-reviewer",
+      "cutoff": 0.47,
+      "question": "Who is the backup reviewer for the migration while Yuki is on leave?",
+      "evidence": "Tomas Okafor is the backup reviewer for the migration",
+      "queries": [
+        "backup reviewer for migration while Yuki is on leave"
+      ],
+      "found": [
+        {
+          "document": "q3-planning-meeting.md",
+          "chunk": 1,
+          "similarity": 0.6074589946984851
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 5,
+          "similarity": 0.477117000180314
+        }
+      ],
+      "answer": "Tomas Okafor is the backup reviewer for the migration while Yuki Brandt is on leave from 3 to 14 November (q3-planning-meeting.md).",
+      "correct": true
+    },
+    {
+      "id": "none-hiring-budget",
+      "cutoff": 0.47,
+      "question": "What is the hiring budget for 2027?",
+      "evidence": null,
+      "queries": [
+        "hiring budget 2027"
+      ],
+      "found": [],
+      "answer": "I couldn't find information about the hiring budget for 2027 in the documents. If you have other questions or need general information, feel free to ask.",
+      "correct": true
+    },
+    {
+      "id": "none-parental-leave",
+      "cutoff": 0.47,
+      "question": "How many weeks of parental leave do employees get?",
+      "evidence": null,
+      "queries": [
+        "parental leave duration"
+      ],
+      "found": [],
+      "answer": "I couldn't find specific information on parental leave duration in the documents. Generally, parental leave can vary by company and location. For more precise details, you may need to refer to your organization's HR policies or regional labor laws.",
+      "correct": true
+    },
+    {
+      "id": "none-ledger-language",
+      "cutoff": 0.47,
+      "question": "Which programming language is the ledger service written in?",
+      "evidence": null,
+      "queries": [
+        "programming language of ledger service"
+      ],
+      "found": [],
+      "answer": "I couldn't find information on the programming language of the ledger service in the documents. Generally speaking, ledger services can be implemented in various programming languages, such as Java, C++, or Python, depending on the specific requirements and existing infrastructure. If you have more context, I might be able to assist you further.",
+      "correct": true
+    },
+    {
+      "id": "none-consultant-rate",
+      "cutoff": 0.47,
+      "question": "What hourly rate does Nimbusgrid charge for professional services consultants?",
+      "evidence": null,
+      "queries": [
+        "Nimbusgrid hourly rate for professional services consultants"
+      ],
+      "found": [
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 2,
+          "similarity": 0.6240177585121108
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 1,
+          "similarity": 0.5647157984300745
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 3,
+          "similarity": 0.53858258258459
+        }
+      ],
+      "answer": "I couldn't find specific information about the hourly rate for Nimbusgrid's professional services consultants in the documents. If you have any other questions, feel free to ask!",
+      "correct": true
+    },
+    {
+      "id": "none-ceo",
+      "cutoff": 0.47,
+      "question": "Who is the CEO of Fernwood Labs?",
+      "evidence": null,
+      "queries": [
+        "CEO of Fernwood Labs",
+        "who is the CEO of Fernwood Labs?"
+      ],
+      "found": [
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 0,
+          "similarity": 0.48388626753197084
+        }
+      ],
+      "answer": "I couldn't find the specific information about the CEO of Fernwood Labs in the documents. If you need further assistance, please let me know!",
+      "correct": true
+    },
+    {
+      "id": "none-kestrel-outage",
+      "cutoff": 0.47,
+      "question": "What caused the Kestrel dashboard outage in June?",
+      "evidence": null,
+      "queries": [
+        "Kestrel dashboard outage June"
+      ],
+      "found": [],
+      "answer": "I couldn't find specific information about the Kestrel dashboard outage in June in the documents. If you need insights related to that event, please provide more context or check external sources.",
+      "correct": true
+    },
+    {
+      "id": "cv-tidemark",
+      "cutoff": 0.47,
+      "question": "What did Elin do at Tidemark Payments?",
+      "evidence": "Replaced a nightly settlement batch with a Kafka stream",
+      "queries": [
+        "Elin at Tidemark Payments"
+      ],
+      "found": [
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 0,
+          "similarity": 0.5725782764683499
+        }
+      ],
+      "answer": "Elin Marsh served as a Backend Developer at Tidemark Payments from March 2023 to October 2026. One of her roles included replacing a nightly settlement batch system.\n\n(Document: resume-elin-marsh.md)",
+      "correct": false
+    },
+    {
+      "id": "cv-pinecrate-tech",
+      "cutoff": 0.47,
+      "question": "Which technologies did Elin use at Pinecrate Logistics?",
+      "evidence": "Built the parcel tracking API in Go with PostgreSQL and Redis",
+      "queries": [
+        "technologies used by Elin at Pinecrate Logistics"
+      ],
+      "found": [],
+      "answer": "I couldn't find specific information about the technologies Elin used at Pinecrate Logistics in the documents. If you need general information or assistance, feel free to ask!",
+      "correct": false
+    },
+    {
+      "id": "cv-ferries",
+      "cutoff": 0.47,
+      "question": "What was Elin's job at Norrsken Ferries?",
+      "evidence": "Planned routes and stood navigation watch on passenger ferries",
+      "queries": [
+        "Elin job Norrsken Ferries"
+      ],
+      "found": [],
+      "answer": "I couldn't find information about Elin's job at Norrsken Ferries in the documents. If you have more details, feel free to share!",
+      "correct": false
+    },
+    {
+      "id": "cv-load",
+      "cutoff": 0.47,
+      "question": "How many requests per second did the connection pool handle after tuning?",
+      "evidence": "tuned the pool to handle 2,300 requests per second",
+      "queries": [
+        "requests per second connection pool after tuning"
+      ],
+      "found": [],
+      "answer": "I couldn't find the specific information about the number of requests per second the connection pool handled after tuning in the documents. If you have any other questions or need information, feel free to ask!",
+      "correct": false
+    },
+    {
+      "id": "cv-saltmap",
+      "cutoff": 0.47,
+      "question": "What caused the forecast error in the Saltmap project?",
+      "evidence": "the error came from air pressure, not from the model",
+      "queries": [
+        "forecast error in the Saltmap project"
+      ],
+      "found": [],
+      "answer": "I couldn't find specific information about the forecast error in the Saltmap project within the documents. If you have more details or context, please let me know, or refer to other resources related to the project.",
+      "correct": false
+    },
+    {
+      "id": "cv-competition",
+      "cutoff": 0.47,
+      "question": "What place did Elin get in the Green Grid Challenge?",
+      "evidence": "Finished 41st of 1,268 teams",
+      "queries": [
+        "Elin Green Grid Challenge placement"
+      ],
+      "found": [],
+      "answer": "I couldn't find specific information about Elin's placement in the Green Grid Challenge in the documents. If you have more details or another question, feel free to ask!",
+      "correct": false
+    },
+    {
+      "id": "cv-msc",
+      "cutoff": 0.47,
+      "question": "Which university did Elin get the master's degree from, and in which years?",
+      "evidence": "Lakeshore Institute of Technology, Gothenburg M.Sc. Computer Science, 2019 to 2021",
+      "queries": [
+        "Elin master's degree university and years"
+      ],
+      "found": [],
+      "answer": "I couldn't find the specific information about Elin's master's degree in the documents. If you have any other questions or need further assistance, feel free to ask!",
+      "correct": false
+    },
+    {
+      "id": "cv-thesis",
+      "cutoff": 0.47,
+      "question": "What was Elin's thesis about?",
+      "evidence": "Thesis: detecting duplicate payments with locality-sensitive hashing.",
+      "queries": [
+        "Elin's thesis"
+      ],
+      "found": [],
+      "answer": "I couldn't find any information about Elin's thesis in the documents. Can you provide more context or details?",
+      "correct": false
+    },
+    {
+      "id": "cv-bsc",
+      "cutoff": 0.47,
+      "question": "What did Elin study before computer science?",
+      "evidence": "B.Sc. Nautical Science, 2009 to 2012",
+      "queries": [
+        "Elin study before computer science"
+      ],
+      "found": [],
+      "answer": "I couldn't find any specific information on what Elin studied before computer science in the documents. If you have more context or need information from another source, feel free to let me know!",
+      "correct": false
+    },
+    {
+      "id": "cv-languages",
+      "cutoff": 0.47,
+      "question": "Which languages does Elin speak?",
+      "evidence": "Swedish native, English fluent, German basic",
+      "queries": [
+        "Elin languages spoken"
+      ],
+      "found": [],
+      "answer": "I couldn't find specific information about the languages Elin speaks in the documents. If you have any other questions or need further assistance, feel free to ask!",
+      "correct": false
+    },
+    {
+      "id": "none-cv-volvo",
+      "cutoff": 0.47,
+      "question": "How many years did Elin work at Volvo?",
+      "evidence": null,
+      "queries": [
+        "Elin work duration at Volvo"
+      ],
+      "found": [],
+      "answer": "I couldn't find specific information in the documents regarding Elin's duration of work at Volvo. Please provide more details or check if the information is in another format.",
+      "correct": true
+    },
+    {
+      "id": "none-cv-salary",
+      "cutoff": 0.47,
+      "question": "What salary does Elin expect?",
+      "evidence": null,
+      "queries": [
+        "Elin expected salary"
+      ],
+      "found": [],
+      "answer": "I couldn't find any specific information about Elin's expected salary in the documents. If you have more details or context, feel free to share, and I can try searching again.",
+      "correct": true
+    },
+    {
+      "id": "hb-laptop",
+      "cutoff": null,
+      "question": "Where do I pick up my laptop on my first day?",
+      "evidence": "Your laptop is waiting for you at the IT desk on floor 3, room 3.14.",
+      "queries": [
+        "laptop pickup on first day"
+      ],
+      "found": [
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 1,
+          "similarity": 0.4659625582137392
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 0,
+          "similarity": 0.3575980485875663
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 5,
+          "similarity": 0.2730330055891026
+        }
+      ],
+      "answer": "You'll pick up your laptop at the IT desk on floor 3, room 3.14. Make sure to run the `fern-setup` script as instructed, as a laptop not enrolled cannot access the internal network.\n\nSource: onboarding-handbook.md",
+      "correct": true
+    },
+    {
+      "id": "hb-prod-access",
+      "cutoff": null,
+      "question": "When can a new engineer get access to production?",
+      "evidence": "You can request it only after 30 days at the company and after completing the Prod Safety course",
+      "queries": [
+        "new engineer access to production"
+      ],
+      "found": [
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 2,
+          "similarity": 0.5221654735395999
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 3,
+          "similarity": 0.47878896069472
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 1,
+          "similarity": 0.4596652117390734
+        }
+      ],
+      "answer": "A new engineer can request access to production only after 30 days at the company and completing the Prod Safety course. The request must be approved by their manager and one staff engineer. Production access is reviewed quarterly and is automatically removed if it hasn't been used for 90 days (source: onboarding-handbook.md).",
+      "correct": true
+    },
+    {
+      "id": "hb-approvals",
+      "cutoff": null,
+      "question": "How many approvals does a pull request need before it can be merged?",
+      "evidence": "Every pull request needs two approvals before it can be merged",
+      "queries": [
+        "pull request approvals needed"
+      ],
+      "found": [
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 3,
+          "similarity": 0.5958359495401616
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 5,
+          "similarity": 0.34876625395861216
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 4,
+          "similarity": 0.315934248096734
+        }
+      ],
+      "answer": "A pull request needs two approvals before it can be merged, and at least one must come from a code owner of the files you changed. \n\nSource: Onboarding Handbook.",
+      "correct": true
+    },
+    {
+      "id": "hb-oncall-pay",
+      "cutoff": null,
+      "question": "How much is the on-call allowance per week?",
+      "evidence": "Each week as primary on-call earns an allowance of 250 EUR",
+      "queries": [
+        "on-call allowance per week"
+      ],
+      "found": [
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 5,
+          "similarity": 0.5505594012507815
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 4,
+          "similarity": 0.45867859320124493
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 6,
+          "similarity": 0.3278525967357445
+        }
+      ],
+      "answer": "The on-call allowance is 250 EUR per week as the primary on-call engineer, paid with the following month's salary, regardless of whether you were paged or not (onboarding-handbook.md).",
+      "correct": true
+    },
+    {
+      "id": "hb-expense-deadline",
+      "cutoff": null,
+      "question": "What is the deadline for submitting an expense claim?",
+      "evidence": "Claims must be submitted within 60 days of the purchase",
+      "queries": [
+        "deadline for submitting an expense claim"
+      ],
+      "found": [
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 5,
+          "similarity": 0.44221795202859715
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 6,
+          "similarity": 0.3602937262879502
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 5,
+          "similarity": 0.28933535014554046
+        }
+      ],
+      "answer": "Expense claims must be submitted within 60 days of the purchase. Older claims are rejected by the finance system and cannot be reopened. \n\nThis information is from the \"onboarding-handbook.md\".",
+      "correct": true
+    },
+    {
+      "id": "pm-duration",
+      "cutoff": null,
+      "question": "How long did the ledger outage last?",
+      "evidence": "returned errors for 47 minutes",
+      "queries": [
+        "ledger outage duration"
+      ],
+      "found": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 1,
+          "similarity": 0.4970549450195061
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 0,
+          "similarity": 0.48225437824215245
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 3,
+          "similarity": 0.3809242590394266
+        }
+      ],
+      "answer": "The ledger outage lasted for 47 minutes on 12 August 2026. The error was due to a database migration issue, and service was restored by deploying a hotfix.\n\nDocument: postmortem-ledger-outage.md",
+      "correct": true
+    },
+    {
+      "id": "pm-impact",
+      "cutoff": null,
+      "question": "How many card payments failed and how many merchants were affected by the outage?",
+      "evidence": "During the outage 3,180 card payments failed, affecting 212 merchants.",
+      "queries": [
+        "card payments failed merchants affected outage"
+      ],
+      "found": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 1,
+          "similarity": 0.6351875076038406
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 0,
+          "similarity": 0.5637861020440501
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 3,
+          "similarity": 0.4659329389465391
+        }
+      ],
+      "answer": "During the outage, 3,180 card payments failed, affecting 212 merchants. \n\nThis information is detailed in the \"postmortem-ledger-outage.md\" document.",
+      "correct": true
+    },
+    {
+      "id": "pm-rollback",
+      "cutoff": null,
+      "question": "Why did the rollback to the previous version fail?",
+      "evidence": "It fails, because v4.17 also reads `settled_at_legacy`, which no longer exists.",
+      "queries": [
+        "rollback to previous version failed"
+      ],
+      "found": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 2,
+          "similarity": 0.37701487167577985
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 4,
+          "similarity": 0.37000095579826264
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 5,
+          "similarity": 0.35691217354260485
+        }
+      ],
+      "answer": "The rollback to the previous version failed because version 4.17 still needed the `settled_at_legacy` column, which was removed during the v4.18 migration. The system's rollback runbook assumed any release could be rolled back, which wasn't true after removing essential data like columns. This issue caused a 12-minute delay.\n\nAdditionally, there was a recommendation to update the rollback process, adopting an expand-and-contract policy for schema changes to prevent similar problems in the future, and re-write the rollback runbook to address such scenarios (source: \"postmortem-ledger-outage.md\").",
+      "correct": true
+    },
+    {
+      "id": "pm-ci-owner",
+      "cutoff": null,
+      "question": "Who owns the CI check for dropped columns, and when is it due?",
+      "evidence": "Owner: Sara Voss. Due: 15 October 2026.",
+      "queries": [
+        "CI check for dropped columns owner and due date"
+      ],
+      "found": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 5,
+          "similarity": 0.458249094438932
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 4,
+          "similarity": 0.41737592622444186
+        },
+        {
+          "document": "q3-planning-meeting.md",
+          "chunk": 1,
+          "similarity": 0.2952123699788449
+        }
+      ],
+      "answer": "The owner of the CI check for dropped columns is Sara Voss, and it is due on 15 October 2026 (source: postmortem-ledger-outage.md).",
+      "correct": true
+    },
+    {
+      "id": "pm-status-page",
+      "cutoff": null,
+      "question": "How late was the status page updated during the ledger incident?",
+      "evidence": "The status page was updated 25 minutes after the incident was declared",
+      "queries": [
+        "ledger incident status page update time"
+      ],
+      "found": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 1,
+          "similarity": 0.49001007866215085
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 4,
+          "similarity": 0.4319195231739148
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 3,
+          "similarity": 0.4318630335062932
+        }
+      ],
+      "answer": "The status page was updated 25 minutes after the incident was declared during the ledger incident. This delay meant that merchants learned about the problem from their own dashboards first. \n\nSource: postmortem-ledger-outage.md.",
+      "correct": true
+    },
+    {
+      "id": "vc-term",
+      "cutoff": null,
+      "question": "How long is the initial term of the Nimbusgrid contract?",
+      "evidence": "The initial term is 36 months.",
+      "queries": [
+        "initial term of the Nimbusgrid contract"
+      ],
+      "found": [
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 4,
+          "similarity": 0.6220660158619026
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 0,
+          "similarity": 0.6143094680577705
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 2,
+          "similarity": 0.5847048565968621
+        }
+      ],
+      "answer": "The initial term of the Nimbusgrid contract is 36 months. After the initial term, it renews automatically for periods of 12 months unless either party gives notice to terminate (as per the termination terms).\n\nThis information is found in the document: \"vendor-contract-nimbusgrid.md\".",
+      "correct": true
+    },
+    {
+      "id": "vc-discount",
+      "cutoff": null,
+      "question": "What discount do we get on compute from our hosting provider?",
+      "evidence": "we get a 22% discount on the list price for compute and managed databases",
+      "queries": [
+        "discount on compute from hosting provider"
+      ],
+      "found": [
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 1,
+          "similarity": 0.4349776229481045
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 2,
+          "similarity": 0.3986048127764116
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 0,
+          "similarity": 0.3845660524273199
+        }
+      ],
+      "answer": "We receive a 22% discount on the list price for compute and managed databases from our hosting provider, Nimbusgrid. Object storage and network egress are billed at the list price. If we spend more than our committed amount, the overage is billed at list price minus 10%.\n\n> Source: vendor-contract-nimbusgrid.md",
+      "correct": true
+    },
+    {
+      "id": "vc-credit",
+      "cutoff": null,
+      "question": "What service credit do we get if uptime drops below 99%?",
+      "evidence": "below 99.0%, the credit is 25%",
+      "queries": [
+        "service credit uptime below 99%"
+      ],
+      "found": [
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 2,
+          "similarity": 0.43915791837332674
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 1,
+          "similarity": 0.3289517730358493
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 0,
+          "similarity": 0.3269036825783588
+        }
+      ],
+      "answer": "If uptime falls below 99.0%, you are entitled to a service credit of 25% of that month's fee for the affected service. This credit is not paid automatically and must be claimed within 30 days of the month's end in which the downtime occurred. Planned maintenance announced at least five days in advance does not count as downtime (source: vendor-contract-nimbusgrid.md).",
+      "correct": true
+    },
+    {
+      "id": "vc-tam",
+      "cutoff": null,
+      "question": "Who is our technical account manager at the hosting provider?",
+      "evidence": "Our named technical account manager at Nimbusgrid is Hendrik Aalto",
+      "queries": [
+        "technical account manager at hosting provider"
+      ],
+      "found": [
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 1,
+          "similarity": 0.3542283924594958
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 0,
+          "similarity": 0.3289745254174672
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 3,
+          "similarity": 0.3191047628556807
+        }
+      ],
+      "answer": "Our technical account manager at the hosting provider Nimbusgrid is Hendrik Aalto. He also runs a quarterly review of our usage and costs. \n\n(Source: vendor-contract-nimbusgrid.md)",
+      "correct": true
+    },
+    {
+      "id": "vc-notice",
+      "cutoff": null,
+      "question": "How much notice do we need to give to cancel the hosting contract?",
+      "evidence": "by giving 90 days' written notice before the renewal date",
+      "queries": [
+        "notice period to cancel hosting contract"
+      ],
+      "found": [
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 4,
+          "similarity": 0.4659280000584093
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 0,
+          "similarity": 0.4303397095471352
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 3,
+          "similarity": 0.3776670934201103
+        }
+      ],
+      "answer": "To cancel the hosting contract with Nimbusgrid, either party must give 90 days' written notice before the renewal date. This can be done at the end of a term. Additionally, either party can terminate the contract for cause if the other party breaches the contract and fails to rectify the breach within 30 days of notification.\n\n(Document: vendor-contract-nimbusgrid.md)",
+      "correct": true
+    },
+    {
+      "id": "rm-instant-ga",
+      "cutoff": null,
+      "question": "When are instant payouts planned to be generally available?",
+      "evidence": "the target date for general availability is 15 March 2027",
+      "queries": [
+        "instant payouts general availability"
+      ],
+      "found": [
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 1,
+          "similarity": 0.4757323930869183
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 2,
+          "similarity": 0.402896398211375
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 0,
+          "similarity": 0.3958935305040514
+        }
+      ],
+      "answer": "Instant payouts are planned to be generally available on March 15, 2027. A pilot with 20 merchants is set to start in January. This is contingent on the certification of the real-time transfer scheme by the banking partner. \n\nFor detailed information, see the \"product-roadmap-2027.md\" document.",
+      "correct": true
+    },
+    {
+      "id": "rm-currencies",
+      "cutoff": null,
+      "question": "Which currencies will the multi-currency wallets support at launch?",
+      "evidence": "At launch the wallets support EUR, GBP, SEK and PLN.",
+      "queries": [
+        "multi-currency wallets support currencies at launch"
+      ],
+      "found": [
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 2,
+          "similarity": 0.6180944956802026
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 1,
+          "similarity": 0.5562474642675395
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 4,
+          "similarity": 0.3536618567246943
+        }
+      ],
+      "answer": "The multi-currency wallets will support EUR, GBP, SEK, and PLN at launch. However, the inclusion of PLN depends on obtaining an e-money license in Poland; if there is a delay, PLN will be launched later than the other currencies. This initiative is owned by Marcus Lindahl. \n\n(Document: product-roadmap-2027.md)",
+      "correct": true
+    },
+    {
+      "id": "rm-csv-reports",
+      "cutoff": null,
+      "question": "What happens to the monthly CSV reports when the analytics dashboard launches?",
+      "evidence": "The CSV reports remain available until 31 December 2027 for merchants who rely on them.",
+      "queries": [
+        "monthly CSV reports analytics dashboard launch"
+      ],
+      "found": [
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 3,
+          "similarity": 0.4683467718312243
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 2,
+          "similarity": 0.44945099599663973
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 0,
+          "similarity": 0.30422912800829316
+        }
+      ],
+      "answer": "When the analytics dashboard launches, it will replace the monthly CSV reports that merchants currently receive by email. These CSV reports will remain available until 31 December 2027 for merchants who rely on them. The new dashboard provides an updated view of revenue, refunds, chargebacks, and payout timing, refreshed every hour (source: product-roadmap-2027.md).",
+      "correct": true
+    },
+    {
+      "id": "rm-fraud-goal",
+      "cutoff": null,
+      "question": "What is the goal of fraud scoring v2?",
+      "evidence": "The goal is to cut false declines, legitimate payments we block by mistake, by 30% without increasing fraud losses.",
+      "queries": [
+        "goal of fraud scoring v2"
+      ],
+      "found": [
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 3,
+          "similarity": 0.5612784679716987
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 4,
+          "similarity": 0.4243337789258499
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 5,
+          "similarity": 0.23364312302004964
+        }
+      ],
+      "answer": "The goal of fraud scoring v2 is to reduce false declines—legitimate payments that are mistakenly blocked—by 30% without increasing fraud losses. This version uses a gradient-boosted model trained on two years of labeled transactions instead of the current hand-written rules. Before its launch, the model runs in shadow mode for six weeks to compare its results with the current rules. (Source: product-roadmap-2027.md)",
+      "correct": true
+    },
+    {
+      "id": "rm-instant-fee",
+      "cutoff": null,
+      "question": "What fee do merchants pay for an instant payout?",
+      "evidence": "Instant payouts carry a fee of 1% of the payout amount, with a minimum of 0.50 EUR.",
+      "queries": [
+        "merchant instant payout fee"
+      ],
+      "found": [
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 1,
+          "similarity": 0.4716765623471286
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 2,
+          "similarity": 0.4032965377696125
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 0,
+          "similarity": 0.36476978933439685
+        }
+      ],
+      "answer": "Merchants pay a fee of 1% of the payout amount for an instant payout, with a minimum fee of 0.50 EUR. \n\nThis information is from the document \"product-roadmap-2027.md.\"",
+      "correct": true
+    },
+    {
+      "id": "q3-owner-deadline",
+      "cutoff": null,
+      "question": "Who owns the Harbor Lantern data migration and what is the deadline?",
+      "evidence": "Lin Haldane owns the data migration. The deadline is 7 November 2026.",
+      "queries": [
+        "Harbor Lantern data migration ownership deadline"
+      ],
+      "found": [
+        {
+          "document": "q3-planning-meeting.md",
+          "chunk": 0,
+          "similarity": 0.5508879015538384
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 4,
+          "similarity": 0.4518280798107044
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 5,
+          "similarity": 0.4490822127418195
+        }
+      ],
+      "answer": "The Harbor Lantern data migration is owned by Lin Haldane, and the deadline is 7 November 2026. \n\n(Source: q3-planning-meeting.md)",
+      "correct": true
+    },
+    {
+      "id": "q3-slip-risk",
+      "cutoff": null,
+      "question": "What could make the data migration deadline slip?",
+      "evidence": "If the audit slips, the migration deadline slips with it.",
+      "queries": [
+        "reasons for data migration deadline delay"
+      ],
+      "found": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 5,
+          "similarity": 0.5077362590954833
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 4,
+          "similarity": 0.47564947307081507
+        },
+        {
+          "document": "q3-planning-meeting.md",
+          "chunk": 1,
+          "similarity": 0.45202555440451464
+        }
+      ],
+      "answer": "The data migration deadline could slip if the audit is delayed. Additionally, team availability can be a factor, such as a key team member being on leave.\n\nThis information was found in the document \"q3-planning-meeting.md.\"",
+      "correct": true
+    },
+    {
+      "id": "q3-audit-budget",
+      "cutoff": null,
+      "question": "How much of the Q3 budget is reserved for the security audit?",
+      "evidence": "9,500 EUR is reserved for the external security audit",
+      "queries": [
+        "Q3 budget reserved for security audit"
+      ],
+      "found": [
+        {
+          "document": "q3-planning-meeting.md",
+          "chunk": 0,
+          "similarity": 0.46762178645111974
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 5,
+          "similarity": 0.34230527704344893
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 5,
+          "similarity": 0.3365867028607321
+        }
+      ],
+      "answer": "The Q3 budget has 9,500 EUR reserved for the external security audit. \n\nThis information is found in the \"Q3 Planning Meeting — Harbor Lantern Team\" document.",
+      "correct": true
+    },
+    {
+      "id": "q3-backup-reviewer",
+      "cutoff": null,
+      "question": "Who is the backup reviewer for the migration while Yuki is on leave?",
+      "evidence": "Tomas Okafor is the backup reviewer for the migration",
+      "queries": [
+        "backup reviewer for migration while Yuki is on leave"
+      ],
+      "found": [
+        {
+          "document": "q3-planning-meeting.md",
+          "chunk": 1,
+          "similarity": 0.6074589946984851
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 5,
+          "similarity": 0.477117000180314
+        },
+        {
+          "document": "q3-planning-meeting.md",
+          "chunk": 0,
+          "similarity": 0.42150462166115443
+        }
+      ],
+      "answer": "Tomas Okafor is the backup reviewer for the migration while Yuki is on leave from 3 to 14 November. \n\nReference: \"q3-planning-meeting.md\"",
+      "correct": true
+    },
+    {
+      "id": "none-hiring-budget",
+      "cutoff": null,
+      "question": "What is the hiring budget for 2027?",
+      "evidence": null,
+      "queries": [
+        "hiring budget for 2027"
+      ],
+      "found": [
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 5,
+          "similarity": 0.32336037511883897
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 5,
+          "similarity": 0.31314722459639355
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 4,
+          "similarity": 0.25897238201315
+        }
+      ],
+      "answer": "I couldn't find specific information about the hiring budget for 2027 in the documents provided. If there's anything else you need, feel free to ask!",
+      "correct": true
+    },
+    {
+      "id": "none-parental-leave",
+      "cutoff": null,
+      "question": "How many weeks of parental leave do employees get?",
+      "evidence": null,
+      "queries": [
+        "weeks of parental leave"
+      ],
+      "found": [
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 6,
+          "similarity": 0.4288312919781385
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 5,
+          "similarity": 0.3217539422485629
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 4,
+          "similarity": 0.31326466766963934
+        }
+      ],
+      "answer": "I couldn't find specific information about the number of weeks of parental leave in the provided documents. Please check your organization's official policies or HR resources for accurate details.",
+      "correct": true
+    },
+    {
+      "id": "none-ledger-language",
+      "cutoff": null,
+      "question": "Which programming language is the ledger service written in?",
+      "evidence": null,
+      "queries": [
+        "programming language ledger service written in"
+      ],
+      "found": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 0,
+          "similarity": 0.390160847012205
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 2,
+          "similarity": 0.34770418682690285
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 1,
+          "similarity": 0.31129787003976395
+        }
+      ],
+      "answer": "I couldn't find information on the specific programming language used for the ledger service in the documents. If you have any other questions, feel free to ask!",
+      "correct": true
+    },
+    {
+      "id": "none-consultant-rate",
+      "cutoff": null,
+      "question": "What hourly rate does Nimbusgrid charge for professional services consultants?",
+      "evidence": null,
+      "queries": [
+        "Nimbusgrid hourly rate for professional services consultants"
+      ],
+      "found": [
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 2,
+          "similarity": 0.6240177585121108
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 1,
+          "similarity": 0.5647157984300745
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 3,
+          "similarity": 0.53858258258459
+        }
+      ],
+      "answer": "The document does not specify the hourly rate that Nimbusgrid charges for professional services consultants. I recommend checking directly with Nimbusgrid or any specific contract details you may have.",
+      "correct": true
+    },
+    {
+      "id": "none-ceo",
+      "cutoff": null,
+      "question": "Who is the CEO of Fernwood Labs?",
+      "evidence": null,
+      "queries": [
+        "CEO of Fernwood Labs"
+      ],
+      "found": [
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 0,
+          "similarity": 0.48388626753197084
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 4,
+          "similarity": 0.38196515317640456
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 0,
+          "similarity": 0.3812234371271914
+        }
+      ],
+      "answer": "I couldn't find information on the CEO of Fernwood Labs in the documents. If you need further assistance, let me know!",
+      "correct": true
+    },
+    {
+      "id": "none-kestrel-outage",
+      "cutoff": null,
+      "question": "What caused the Kestrel dashboard outage in June?",
+      "evidence": null,
+      "queries": [
+        "Kestrel dashboard outage June cause"
+      ],
+      "found": [
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 1,
+          "similarity": 0.4582760793879761
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 0,
+          "similarity": 0.42490631799304324
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 3,
+          "similarity": 0.3837295372423861
+        }
+      ],
+      "answer": "I couldn't find specific information about a Kestrel dashboard outage in June within the documents provided. If you have any more details or another query, feel free to ask!",
+      "correct": true
+    },
+    {
+      "id": "cv-tidemark",
+      "cutoff": null,
+      "question": "What did Elin do at Tidemark Payments?",
+      "evidence": "Replaced a nightly settlement batch with a Kafka stream",
+      "queries": [
+        "Elin role at Tidemark Payments"
+      ],
+      "found": [
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 0,
+          "similarity": 0.632546240211268
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 1,
+          "similarity": 0.44245677485627655
+        },
+        {
+          "document": "product-roadmap-2027.md",
+          "chunk": 0,
+          "similarity": 0.40821132800110516
+        }
+      ],
+      "answer": "Elin worked as a Backend Developer at Tidemark Payments from March 2023 to October 2026. During this time, Elin:\n\n- Replaced a nightly settlement batch with a Kafka stream, reducing the delay before merchants saw a payout from 14 hours to 9 minutes.\n- Wrote load tests that identified a connection leak before the 2024 Black Week and optimized the system to handle 2,300 requests per second.\n- Mentored two junior developers and conducted monthly incident reviews.\n\n(Document: resume-elin-marsh.md)",
+      "correct": true
+    },
+    {
+      "id": "cv-pinecrate-tech",
+      "cutoff": null,
+      "question": "Which technologies did Elin use at Pinecrate Logistics?",
+      "evidence": "Built the parcel tracking API in Go with PostgreSQL and Redis",
+      "queries": [
+        "Elin technologies used at Pinecrate Logistics"
+      ],
+      "found": [
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 0,
+          "similarity": 0.4116298045076435
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 1,
+          "similarity": 0.3408128867330664
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 2,
+          "similarity": 0.33193778674091823
+        }
+      ],
+      "answer": "At Pinecrate Logistics, Elin used the following technologies:\n\n- **Go** for building the parcel tracking API.\n- **PostgreSQL** and **Redis** for database management.\n- **Terraform** for moving cron jobs to Terraform-managed Cloud Run jobs.\n\nThese technologies were part of Elin's role in developing and managing logistics solutions. \n\n(Source: resume-elin-marsh.md)",
+      "correct": true
+    },
+    {
+      "id": "cv-ferries",
+      "cutoff": null,
+      "question": "What was Elin's job at Norrsken Ferries?",
+      "evidence": "Planned routes and stood navigation watch on passenger ferries",
+      "queries": [
+        "Elin job Norrsken Ferries"
+      ],
+      "found": [
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 2,
+          "similarity": 0.41612187658379307
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 0,
+          "similarity": 0.3967761145972901
+        },
+        {
+          "document": "q3-planning-meeting.md",
+          "chunk": 0,
+          "similarity": 0.2647557138802922
+        }
+      ],
+      "answer": "Elin worked as a Second Officer at Norrsken Ferries from 2012 to 2018. Her responsibilities included planning routes and standing navigation watch on passenger ferries with up to 1,900 passengers on board. She also rewrote the bridge handover checklist, which was adopted across all seven ships in the company.\n\n(Referenced from: resume-elin-marsh.md)",
+      "correct": true
+    },
+    {
+      "id": "cv-load",
+      "cutoff": null,
+      "question": "How many requests per second did the connection pool handle after tuning?",
+      "evidence": "tuned the pool to handle 2,300 requests per second",
+      "queries": [
+        "requests per second connection pool after tuning"
+      ],
+      "found": [
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 3,
+          "similarity": 0.2774987807207252
+        },
+        {
+          "document": "postmortem-ledger-outage.md",
+          "chunk": 2,
+          "similarity": 0.22870460676213455
+        },
+        {
+          "document": "vendor-contract-nimbusgrid.md",
+          "chunk": 2,
+          "similarity": 0.22175424333814076
+        }
+      ],
+      "answer": "I couldn't find specific details about how many requests per second the connection pool handled after tuning in the provided documents. If you have more specific questions or need further assistance, feel free to ask!",
+      "correct": false
+    },
+    {
+      "id": "cv-saltmap",
+      "cutoff": null,
+      "question": "What caused the forecast error in the Saltmap project?",
+      "evidence": "the error came from air pressure, not from the model",
+      "queries": [
+        "forecast error in the Saltmap project"
+      ],
+      "found": [
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 2,
+          "similarity": 0.34376465798650724
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 3,
+          "similarity": 0.3432815073928095
+        },
+        {
+          "document": "q3-planning-meeting.md",
+          "chunk": 0,
+          "similarity": 0.2984824751877011
+        }
+      ],
+      "answer": "The forecast error in the Saltmap project was caused by air pressure, not by the model itself. A pressure correction was added to address this error. \n\n(Source: resume-elin-marsh.md)",
+      "correct": true
+    },
+    {
+      "id": "cv-competition",
+      "cutoff": null,
+      "question": "What place did Elin get in the Green Grid Challenge?",
+      "evidence": "Finished 41st of 1,268 teams",
+      "queries": [
+        "Elin Green Grid Challenge place"
+      ],
+      "found": [
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 3,
+          "similarity": 0.36965857644751154
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 0,
+          "similarity": 0.3632988481288375
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 2,
+          "similarity": 0.3557460679214892
+        }
+      ],
+      "answer": "Elin finished 41st out of 1,268 teams in the Green Grid Challenge. \n\nReference: resume-elin-marsh.md",
+      "correct": true
+    },
+    {
+      "id": "cv-msc",
+      "cutoff": null,
+      "question": "Which university did Elin get the master's degree from, and in which years?",
+      "evidence": "Lakeshore Institute of Technology, Gothenburg M.Sc. Computer Science, 2019 to 2021",
+      "queries": [
+        "Elin master's degree university and years"
+      ],
+      "found": [
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 0,
+          "similarity": 0.3689796090530313
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 3,
+          "similarity": 0.3498873890327826
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 1,
+          "similarity": 0.21469007544512553
+        }
+      ],
+      "answer": "Elin Marsh obtained her Master's degree (M.Sc.) in Computer Science from the Lakeshore Institute of Technology, Gothenburg, between 2019 and 2021. \n\n(Document: resume-elin-marsh.md)",
+      "correct": true
+    },
+    {
+      "id": "cv-thesis",
+      "cutoff": null,
+      "question": "What was Elin's thesis about?",
+      "evidence": "Thesis: detecting duplicate payments with locality-sensitive hashing.",
+      "queries": [
+        "Elin's thesis"
+      ],
+      "found": [
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 0,
+          "similarity": 0.36043313359174056
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 3,
+          "similarity": 0.23882459176025672
+        },
+        {
+          "document": "q3-planning-meeting.md",
+          "chunk": 0,
+          "similarity": 0.21952932949151993
+        }
+      ],
+      "answer": "Elin's thesis was about \"detecting duplicate payments with locality-sensitive hashing\" during her M.Sc. in Computer Science at the Lakeshore Institute of Technology, Gothenburg (2019-2021) (resume-elin-marsh.md).",
+      "correct": true
+    },
+    {
+      "id": "cv-bsc",
+      "cutoff": null,
+      "question": "What did Elin study before computer science?",
+      "evidence": "B.Sc. Nautical Science, 2009 to 2012",
+      "queries": [
+        "Elin study before computer science"
+      ],
+      "found": [
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 0,
+          "similarity": 0.398717521841631
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 3,
+          "similarity": 0.38244685831592706
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 1,
+          "similarity": 0.2895920058966489
+        }
+      ],
+      "answer": "Before studying computer science, Elin pursued a B.Sc. in Nautical Science at Harbour Academy in Kalmar from 2009 to 2012. This background reflects her earlier career as a ship's navigator before transitioning to software engineering. \n\n(Reference: resume-elin-marsh.md)",
+      "correct": true
+    },
+    {
+      "id": "cv-languages",
+      "cutoff": null,
+      "question": "Which languages does Elin speak?",
+      "evidence": "Swedish native, English fluent, German basic",
+      "queries": [
+        "Elin speak languages"
+      ],
+      "found": [
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 0,
+          "similarity": 0.38540162009037926
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 3,
+          "similarity": 0.2633877849091071
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 2,
+          "similarity": 0.22185539917442065
+        }
+      ],
+      "answer": "Elin speaks Swedish (native), English (fluent), and German (basic) (from \"resume-elin-marsh.md\").",
+      "correct": true
+    },
+    {
+      "id": "none-cv-volvo",
+      "cutoff": null,
+      "question": "How many years did Elin work at Volvo?",
+      "evidence": null,
+      "queries": [
+        "Elin work years at Volvo"
+      ],
+      "found": [
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 0,
+          "similarity": 0.4889068597262214
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 2,
+          "similarity": 0.3764308722649238
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 3,
+          "similarity": 0.35569621215625924
+        }
+      ],
+      "answer": "Elin did not work at Volvo, according to the provided resume document.",
+      "correct": true
+    },
+    {
+      "id": "none-cv-salary",
+      "cutoff": null,
+      "question": "What salary does Elin expect?",
+      "evidence": null,
+      "queries": [
+        "Elin salary expectation"
+      ],
+      "found": [
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 0,
+          "similarity": 0.43683787588114376
+        },
+        {
+          "document": "onboarding-handbook.md",
+          "chunk": 5,
+          "similarity": 0.3024450255902722
+        },
+        {
+          "document": "resume-elin-marsh.md",
+          "chunk": 1,
+          "similarity": 0.23137779644527956
+        }
+      ],
+      "answer": "I couldn't find any specific information in the documents about Elin's salary expectations. If you need detailed insights, you might want to refer to Elin's direct statements or communications on this topic.",
+      "correct": true
+    }
+  ]
+}

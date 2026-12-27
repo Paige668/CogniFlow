@@ -21,6 +21,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "test:int": "jest --config ./test/jest-int.json --runInBand",
     "eval:retrieval": "ts-node eval/run-retrieval-eval.ts",
+    "eval:answers": "ts-node eval/run-answer-eval.ts",
     "eval:threshold": "ts-node eval/tune-threshold.ts"
   },
   "dependencies": {
