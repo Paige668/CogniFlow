@@ -381,7 +381,7 @@ export default function ChatPage() {
             <input
               ref={fileInputRef}
               type="file"
-              accept=".txt,.md,.pdf,.doc,.docx"
+              accept=".txt,.md,.pdf"
               onChange={handleFileSelect}
               style={{ display: 'none' }}
             />
@@ -389,7 +389,7 @@ export default function ChatPage() {
             <p className="upload-text">
               {uploading ? 'Uploading...' : 'Click or drag files to upload'}
             </p>
-            <p className="upload-hint">Supports: .txt, .md, .pdf, .doc, .docx</p>
+            <p className="upload-hint">Supports: .txt, .md, and .pdf with the Azure backend</p>
           </div>
 
           {/* Documents List */}
