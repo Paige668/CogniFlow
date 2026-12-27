@@ -33,7 +33,7 @@ PostgreSQL    Redis
 
 **Retries.** The queue owns retries: 3 attempts with exponential backoff (5 s, then 10 s). Errors that retrying cannot fix fail on the first attempt: a missing or rejected API key, an account without credits (OpenAI's `insufficient_quota`, which arrives as a 429 like a rate limit), or an input that is too long. Embedding failures are never hidden; an earlier version stored a random vector instead, and the migration that added `status` cleared those placeholder vectors.
 
-**Chat.** `POST /documents/chat` streams the answer as chunked plain text. The model (`gpt-4o`, or `gpt-4o-mini` when the `use_gpt4o` flag is off) can call one tool, `search_knowledge_base`, defined with a Zod schema. The tool embeds the query and returns up to 3 chunks whose cosine similarity is above 0.47, each with its whole text, the document's file name and the chunk's position. There is no vector index, so every search compares the query with all of the caller's chunks (exact, not approximate). The agent can take up to 3 steps, so it can read the search results and then answer.
+**Chat.** `POST /documents/chat` streams the answer as chunked plain text. The model (`gpt-6-luna`, or `gpt-6.1-terra` when the `use_large_model` flag is on) can call one tool, `search_knowledge_base`, defined with a Zod schema. The tool embeds the query and returns up to 3 chunks whose cosine similarity is above 0.47, each with its whole text, the document's file name and the chunk's position. There is no vector index, so every search compares the query with all of the caller's chunks (exact, not approximate). The agent can take up to 3 steps, so it can read the search results and then answer.
 
 **Request validation.** A global `ValidationPipe` checks request bodies against their DTOs and returns `400` with the reasons. A chat message must have `role` `user` or `assistant` and a string `content`; a `system` message from the client is rejected, because the system prompt is set on the server. Properties that a DTO does not declare are rejected, not silently dropped.
 
@@ -128,7 +128,7 @@ curl -N http://localhost:3000/documents/chat \
 
 | Flag | Default | Effect |
 | --- | --- | --- |
-| `use_gpt4o` | on | `gpt-4o` when on, `gpt-4o-mini` when off |
+| `use_large_model` | off | `gpt-6.1-terra` when on, `gpt-6-luna` when off |
 | `rag_enabled` | on | Gives the model the search tool; off means plain chat |
 | `streaming_enabled` | on | Listed, but not used by the code yet |
 

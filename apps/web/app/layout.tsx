@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "CogniFlow — AI Knowledge Agent",
-  description: "Upload documents, ask questions, get insights powered by RAG + GPT-4o",
+  description: "Upload documents, ask questions, get insights powered by RAG",
 };
 
 export default function RootLayout({

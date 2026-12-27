@@ -21,6 +21,14 @@ import { ChunkSearch, type SearchResult } from './chunk-search';
 // embedding model or chunk size changes.
 export const MIN_SIMILARITY = 0.47;
 
+// The larger model is used when the flag `use_large_model` is on. After changing a model, run
+// `npm run eval:answers`: whether it admits that an answer is missing depends on the model.
+export const CHAT_MODEL = 'gpt-6-luna';
+export const LARGE_CHAT_MODEL = 'gpt-6.1-terra';
+
+// Model calls per question: up to 2 rounds of searching, then the answer.
+const MAX_STEPS = 3;
+
 @Injectable()
 export class AgentService {
   private readonly logger = new Logger(AgentService.name);
@@ -83,9 +91,10 @@ export class AgentService {
   ): {
     fullStream: AsyncIterable<TextStreamPart<ToolSet>>;
   } {
-    const useGpt4o = this.featureFlags.get('use_gpt4o');
     const ragEnabled = this.featureFlags.get('rag_enabled');
-    const model = useGpt4o ? 'gpt-4o' : 'gpt-4o-mini';
+    const model = this.featureFlags.get('use_large_model')
+      ? LARGE_CHAT_MODEL
+      : CHAT_MODEL;
 
     this.logger.log(`Chat: model=${model}, rag=${ragEnabled}`);
 
@@ -101,12 +110,18 @@ You have access to a knowledge base of uploaded documents.
 
 RULES:
 1. ALWAYS search the knowledge base first if the user asks for specific information.
-2. If you find relevant information, cite the document name in your answer.
+2. If you find relevant information, cite the document in your answer: its file name in parentheses, as plain text.
 3. If the answer is not in the documents, rely on your general knowledge but mention that you couldn't find it in the docs.
 4. Be concise and professional.`,
       // The SDK stops after one step by default, which ends the stream right after a tool call.
       // Allowing a few steps lets the model read the search results and write the answer.
-      ...(tools && { tools, stopWhen: stepCountIs(3) }),
+      ...(tools && {
+        tools,
+        stopWhen: stepCountIs(MAX_STEPS),
+        // A model that keeps rewording its search would use every step and answer nothing.
+        prepareStep: ({ stepNumber }) =>
+          stepNumber === MAX_STEPS - 1 ? { toolChoice: 'none' } : {},
+      }),
     });
 
     return result;

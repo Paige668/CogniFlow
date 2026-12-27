@@ -16,7 +16,11 @@ import { join } from 'node:path';
 import { Logger } from '@nestjs/common';
 import { EmbeddingService } from '../src/embedding.service';
 import { FeatureFlagsService } from '../src/feature-flags.service';
-import { AgentService, MIN_SIMILARITY } from '../src/documents/agent.service';
+import {
+  AgentService,
+  CHAT_MODEL,
+  MIN_SIMILARITY,
+} from '../src/documents/agent.service';
 import type { SearchResult } from '../src/documents/chunk-search';
 import { DocumentsProcessor } from '../src/documents/documents.processor';
 import { PgvectorChunkSearch } from '../src/documents/pgvector-chunk-search';
@@ -134,6 +138,7 @@ async function main() {
     const run = {
       label,
       createdAt: new Date().toISOString(),
+      chatModel: CHAT_MODEL,
       results,
     };
     writeFileSync(out, JSON.stringify(run, null, 2) + '\n');
