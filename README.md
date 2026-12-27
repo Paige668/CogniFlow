@@ -40,28 +40,9 @@ Results of a small eval: 42 questions about 6 short documents. Details and limit
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  user([User]) --> web["Web app<br/>Next.js"]
-  web -->|"sign-in"| clerk["Clerk"]
-  web -->|"upload, chat<br/>+ session token"| api["API<br/>NestJS"]
-  api <-->|"embeddings, chat"| openai["OpenAI"]
-  api <-->|"documents, status"| pg[("PostgreSQL<br/>+ pgvector")]
-  api <-->|"jobs"| redis[("Redis<br/>BullMQ")]
+![Architecture: the web app calls the NestJS API; with the Azure backend a file goes to Blob Storage, Event Grid starts a Python function, and the function writes chunks to AI Search](docs/images/architecture.png)
 
-  subgraph azure["Azure (SEARCH_BACKEND=azure)"]
-    docs[("Blob Storage<br/>documents")] -->|"file created"| grid["Event Grid"]
-    grid --> fn["Azure Function<br/>Python"]
-    docs -->|"file"| fn
-    fn -->|"chunks + vectors"| search["AI Search"]
-    fn -->|"status, text"| results[("Blob Storage<br/>results")]
-  end
-
-  api -->|"1. file"| docs
-  results -->|"2. result"| api
-  search -->|"3. top 3 chunks"| api
-  fn <-->|"embeddings"| openai
-```
+The diagram's source is [docs/architecture.mmd](docs/architecture.mmd) (Mermaid).
 
 With `SEARCH_BACKEND=pgvector` nothing in the Azure box is used: a worker in the API does the work of the function, and the chunks live in PostgreSQL.
 
