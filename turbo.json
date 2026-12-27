@@ -15,6 +15,7 @@
     },
     "dev": {
       "cache": false,
+      "passThroughEnv": ["SEARCH_BACKEND"],
       "persistent": true
     }
   }

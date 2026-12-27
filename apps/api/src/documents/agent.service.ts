@@ -41,12 +41,13 @@ export class AgentService {
     query: string,
     minSimilarity = MIN_SIMILARITY,
   ): Promise<SearchResult[]> {
-    let embedding: number[];
+    let results: SearchResult[];
     try {
-      embedding = await this.embeddings.embed(query);
+      const embedding = await this.embeddings.embed(query);
+      results = await this.chunks.search({ userId, embedding, minSimilarity });
     } catch (error) {
       this.logger.error(
-        `Query embedding failed: ${error instanceof Error ? error.message : error}`,
+        `Knowledge base search failed: ${error instanceof Error ? error.message : error}`,
       );
       // The model reads this message as the tool result, so provider details stay in the log.
       throw new Error(
@@ -54,11 +55,6 @@ export class AgentService {
       );
     }
 
-    const results = await this.chunks.search({
-      userId,
-      embedding,
-      minSimilarity,
-    });
     this.logger.log(`Found ${results.length} relevant chunks`);
     return results;
   }

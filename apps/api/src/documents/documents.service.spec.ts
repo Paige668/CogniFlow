@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { getQueueToken } from '@nestjs/bullmq';
+import { AzureDocuments } from './azure-documents';
 import { DocumentsService } from './documents.service';
 import { PrismaService } from '../prisma.service';
 
@@ -33,6 +34,7 @@ describe('DocumentsService ownership', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         DocumentsService,
+        { provide: AzureDocuments, useValue: null },
         { provide: PrismaService, useValue: prisma },
         { provide: getQueueToken('documents'), useValue: queue },
       ],

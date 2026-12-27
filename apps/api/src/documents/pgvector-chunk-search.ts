@@ -7,6 +7,7 @@ import {
   type ChunkQuery,
   type SearchResult,
 } from './chunk-search';
+import { originalName } from './original-name';
 
 // One row of the similarity search below.
 interface SearchRow {
@@ -57,11 +58,4 @@ export class PgvectorChunkSearch extends ChunkSearch {
       similarity: row.similarity,
     }));
   }
-}
-
-function originalName(metadata: Prisma.JsonValue): string | undefined {
-  if (typeof metadata !== 'object' || metadata === null) return undefined;
-  if (Array.isArray(metadata)) return undefined;
-  const name = metadata.originalName;
-  return typeof name === 'string' ? name : undefined;
 }

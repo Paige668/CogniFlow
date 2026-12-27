@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing';
 import { Job, UnrecoverableError } from 'bullmq';
 import { APICallError, LoadAPIKeyError } from 'ai';
 import { Prisma } from '@prisma/client';
+import { AzureDocuments } from './azure-documents';
 import { DocumentsProcessor, ProcessDocumentJob } from './documents.processor';
 import { PrismaService } from '../prisma.service';
 import { EmbeddingService } from '../embedding.service';
@@ -74,6 +75,7 @@ describe('DocumentsProcessor', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         DocumentsProcessor,
+        { provide: AzureDocuments, useValue: null },
         { provide: PrismaService, useValue: prisma },
         { provide: EmbeddingService, useValue: embeddings },
       ],

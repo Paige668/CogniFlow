@@ -1,17 +1,32 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { Job, UnrecoverableError } from 'bullmq';
-import { Logger } from '@nestjs/common';
+import { Job, UnrecoverableError, type JobsOptions } from 'bullmq';
+import { Inject, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import {
   EmbeddingService,
   isPermanentEmbeddingError,
 } from '../embedding.service';
+import { AzureDocuments, type IngestResult } from './azure-documents';
 import { chunkText } from './chunking';
 
 export interface ProcessDocumentJob {
   documentId: string;
 }
+
+export interface AwaitIngestionJob {
+  documentId: string;
+  userId: string; // to find the files in Azure even after the document is deleted
+}
+
+// Looks for the result file every 2 seconds, for about 5 minutes. The waiting is done by the
+// queue, so it goes on after a restart, and a document whose function crashed ends as FAILED.
+export const AWAIT_INGESTION_OPTIONS: JobsOptions = {
+  attempts: 150,
+  backoff: { type: 'fixed', delay: 2000 },
+  delay: 2000,
+  stackTraceLimit: 1,
+};
 
 @Processor('documents')
 export class DocumentsProcessor extends WorkerHost {
@@ -20,19 +35,90 @@ export class DocumentsProcessor extends WorkerHost {
   constructor(
     private prisma: PrismaService,
     private embeddings: EmbeddingService,
+    // null when SEARCH_BACKEND is pgvector.
+    // Injected by name: the type `| null` is not enough for Nest to find the provider.
+    @Inject(AzureDocuments) private azure: AzureDocuments | null = null,
   ) {
     super();
   }
 
-  async process(job: Job<ProcessDocumentJob>): Promise<void> {
-    this.logger.log(`Processing job ${job.id} of type ${job.name}`);
+  async process(
+    job: Job<ProcessDocumentJob> | Job<AwaitIngestionJob>,
+  ): Promise<void> {
+    // await-ingestion runs every 2 seconds per document; one line is enough.
+    if (job.attemptsMade === 0 || job.name !== 'await-ingestion') {
+      this.logger.log(`Processing job ${job.id} of type ${job.name}`);
+    }
 
     switch (job.name) {
       case 'process-document':
-        return this.handleProcessDocument(job);
+        return this.handleProcessDocument(job as Job<ProcessDocumentJob>);
+      case 'await-ingestion':
+        return this.handleAwaitIngestion(job as Job<AwaitIngestionJob>);
       default:
         throw new UnrecoverableError(`Unknown job name: ${job.name}`);
     }
+  }
+
+  /** Copies the outcome of the Azure Function to the document; throws while there is none. */
+  private async handleAwaitIngestion(job: Job<AwaitIngestionJob>) {
+    const { documentId, userId } = job.data;
+    if (!this.azure) {
+      await this.failIngestion(
+        job,
+        'Azure was switched off while this document was processed.',
+      );
+      return;
+    }
+
+    let result: IngestResult | null = null;
+    let problem = 'no result yet';
+    try {
+      result = await this.azure.readResult(userId, documentId);
+    } catch (error) {
+      problem = error instanceof Error ? error.message : String(error);
+    }
+    const lastAttempt = job.attemptsMade + 1 >= (job.opts.attempts ?? 1);
+    if (!result && !lastAttempt) {
+      throw new Error(`Document ${documentId}: ${problem}`); // the queue looks again
+    }
+
+    const doc = await this.prisma.document.findFirst({
+      where: { id: documentId, userId },
+    });
+    if (!doc) {
+      // Deleted while the function was still working, which may have written chunks since.
+      await this.azure.remove(userId, documentId);
+      return;
+    }
+    if (!result) {
+      this.logger.warn(`Gave up on document ${documentId}: ${problem}`);
+      await this.failIngestion(
+        job,
+        'Processing took too long. Delete the document and upload it again.',
+      );
+      return;
+    }
+
+    await this.prisma.document.updateMany({
+      where: { id: documentId, userId },
+      data: {
+        status: result.status,
+        error: result.error,
+        content: result.text ?? '',
+      },
+    });
+    this.logger.log(
+      `Document ${documentId} is ${result.status} in Azure (${result.chunkCount} chunks)`,
+    );
+  }
+
+  private async failIngestion(job: Job<AwaitIngestionJob>, error: string) {
+    const { documentId, userId } = job.data;
+    await this.prisma.document.updateMany({
+      where: { id: documentId, userId },
+      data: { status: 'FAILED', error },
+    });
   }
 
   private async handleProcessDocument(job: Job<ProcessDocumentJob>) {

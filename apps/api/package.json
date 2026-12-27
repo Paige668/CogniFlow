@@ -25,6 +25,8 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.30",
+    "@azure/search-documents": "^13.0.0",
+    "@azure/storage-blob": "^12.32.0",
     "@clerk/backend": "^3.31.4",
     "@nestjs/bullmq": "^11.0.4",
     "@nestjs/common": "^11.0.1",
