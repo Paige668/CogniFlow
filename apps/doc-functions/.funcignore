@@ -1,0 +1,10 @@
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+.gitignore
+local.settings.json
+pyproject.toml
+requirements-dev.txt
+tests
+infra

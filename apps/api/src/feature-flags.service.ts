@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-export type FlagName = 'use_gpt4o' | 'streaming_enabled' | 'rag_enabled';
+export type FlagName = 'use_large_model' | 'streaming_enabled' | 'rag_enabled';
 
 export interface Flag {
   name: FlagName;
@@ -12,11 +12,11 @@ export interface Flag {
 export class FeatureFlagsService {
   private flags: Map<FlagName, Flag> = new Map([
     [
-      'use_gpt4o',
+      'use_large_model',
       {
-        name: 'use_gpt4o',
-        enabled: true,
-        description: 'Use GPT-4o (vs GPT-4o mini) for chat',
+        name: 'use_large_model',
+        enabled: false,
+        description: 'Use the larger, more expensive model for chat',
       },
     ],
     [

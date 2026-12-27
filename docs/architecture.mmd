@@ -1,0 +1,20 @@
+flowchart LR
+  user([User]) --> web["Web app<br/>Next.js"]
+  web -->|"sign-in"| clerk["Clerk"]
+  web -->|"upload, chat<br/>+ session token"| api["API<br/>NestJS"]
+  api <-->|"embeddings, chat"| openai["OpenAI"]
+  api <-->|"documents, status"| pg[("PostgreSQL<br/>+ pgvector")]
+  api <-->|"jobs"| redis[("Redis<br/>BullMQ")]
+
+  subgraph azure["Azure (SEARCH_BACKEND=azure)"]
+    docs[("Blob Storage<br/>documents")] -->|"file created"| grid["Event Grid"]
+    grid --> fn["Azure Function<br/>Python"]
+    docs -->|"file"| fn
+    fn -->|"chunks + vectors"| search["AI Search"]
+    fn -->|"status, text"| results[("Blob Storage<br/>results")]
+  end
+
+  api -->|"1. file"| docs
+  results -->|"2. result"| api
+  search -->|"3. top 3 chunks"| api
+  fn <-->|"embeddings"| openai

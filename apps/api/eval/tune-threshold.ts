@@ -1,4 +1,8 @@
 /**
+ * History: this chose the cut-off 0.47, which the search no longer has. Its rule counts "no result"
+ * as the only right outcome for a question without an answer, but the model can refuse by itself
+ * (run-answer-eval.ts), so the rule traded right answers for empty results.
+ *
  * Chooses the similarity cut-off on the tune questions only, then reports it on the test questions.
  *
  * Usage, from apps/api: npm run eval:threshold -- <label>

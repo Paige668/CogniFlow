@@ -1,0 +1,4 @@
+azure-functions==1.26.0
+azure-search-documents==12.1.0
+openai==3.76.1
+pypdf[crypto]==7.4.2

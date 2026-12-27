@@ -10,61 +10,47 @@ import {
 } from 'ai';
 import { z } from 'zod';
 import { zodSchema } from '@ai-sdk/provider-utils';
-import { Prisma } from '@prisma/client';
-import { PrismaService } from '../prisma.service';
 import { EmbeddingService } from '../embedding.service';
 import { FeatureFlagsService } from '../feature-flags.service';
+import { ChunkSearch, type SearchResult } from './chunk-search';
 
-// Chunks at or below this cosine similarity are not returned to the model. Chosen with
-// `npm run eval:threshold -- chunked-0.5` on the 15 tune questions of eval/questions.json
-// (text-embedding-3-small, 800/200 chunks). It was the only best value there, set by one
-// unanswerable and one answerable question, so it is a rough setting; re-tune if the
-// embedding model or chunk size changes.
-export const MIN_SIMILARITY = 0.47;
+// The larger model is used when the flag `use_large_model` is on. After changing a model, run
+// `npm run eval:answers`: whether it admits that an answer is missing depends on the model.
+export const CHAT_MODEL = 'gpt-6-luna';
+export const LARGE_CHAT_MODEL = 'gpt-6.1-terra';
 
-// One row of the similarity search in searchKnowledgeBase.
-interface SearchRow {
-  documentId: string;
-  chunkIndex: number;
-  content: string;
-  metadata: Prisma.JsonValue;
-  similarity: number;
-}
-
-// What the search tool returns to the model for each matching chunk.
-export interface SearchResult {
-  document: string; // the uploaded file name, or the document ID if it has none
-  chunk: number; // position of the chunk in the document, from 0
-  content: string; // the whole chunk text
-  similarity: number;
-}
+// Model calls per question: up to 2 rounds of searching, then the answer.
+const MAX_STEPS = 3;
 
 @Injectable()
 export class AgentService {
   private readonly logger = new Logger(AgentService.name);
 
   constructor(
-    private prisma: PrismaService,
+    private chunks: ChunkSearch,
     private embeddings: EmbeddingService,
     private featureFlags: FeatureFlagsService,
   ) {}
 
   /**
    * Embeds the query and returns the caller's best-matching chunks, as the search tool
-   * hands them to the model. Public so the retrieval eval (eval/) measures this exact code;
-   * the eval also passes its own `minSimilarity` to try other cut-offs.
+   * hands them to the model. Public so the retrieval eval (eval/) measures this exact code.
+   *
+   * There is no similarity cut-off: similarity levels differ between kinds of documents, so a
+   * fixed one hid right passages (all of a CV's, for most questions). The model judges whether
+   * the passages answer the question; `npm run eval:answers` checks that it does.
    */
   async searchKnowledgeBase(
     userId: string,
     query: string,
-    minSimilarity = MIN_SIMILARITY,
   ): Promise<SearchResult[]> {
-    let embedding: number[];
+    let results: SearchResult[];
     try {
-      embedding = await this.embeddings.embed(query);
+      const embedding = await this.embeddings.embed(query);
+      results = await this.chunks.search({ userId, embedding });
     } catch (error) {
       this.logger.error(
-        `Query embedding failed: ${error instanceof Error ? error.message : error}`,
+        `Knowledge base search failed: ${error instanceof Error ? error.message : error}`,
       );
       // The model reads this message as the tool result, so provider details stay in the log.
       throw new Error(
@@ -72,34 +58,8 @@ export class AgentService {
       );
     }
 
-    const vectorString = `[${embedding.join(',')}]`;
-    // The owner filter sits in the same WHERE as the similarity cut-off, so it applies before
-    // ORDER BY and LIMIT: the top 3 are chosen among the caller's chunks only. Filtering after
-    // LIMIT would rank everyone's chunks and could return none of the caller's. The join only
-    // fetches the file name: a chunk's userId always equals its document's (see schema.prisma).
-    const results = await this.prisma.$queryRawUnsafe<SearchRow[]>(
-      `
-      SELECT c."documentId", c."chunkIndex", c.content, d.metadata,
-             1 - (c.embedding <=> $1::vector) AS similarity
-      FROM document_chunks c
-      JOIN documents d ON d.id = c."documentId"
-      WHERE c."userId" = $2
-        AND 1 - (c.embedding <=> $1::vector) > $3
-      ORDER BY similarity DESC
-      LIMIT 3
-    `,
-      vectorString,
-      userId,
-      minSimilarity,
-    );
-
     this.logger.log(`Found ${results.length} relevant chunks`);
-    return results.map((row) => ({
-      document: originalName(row.metadata) ?? row.documentId,
-      chunk: row.chunkIndex,
-      content: row.content,
-      similarity: row.similarity,
-    }));
+    return results;
   }
 
   // The tool is built per request around the caller's user ID; the model cannot change it,
@@ -126,15 +86,19 @@ export class AgentService {
   ): {
     fullStream: AsyncIterable<TextStreamPart<ToolSet>>;
   } {
-    const useGpt4o = this.featureFlags.get('use_gpt4o');
     const ragEnabled = this.featureFlags.get('rag_enabled');
-    const model = useGpt4o ? 'gpt-4o' : 'gpt-4o-mini';
+    const model = this.featureFlags.get('use_large_model')
+      ? LARGE_CHAT_MODEL
+      : CHAT_MODEL;
 
     this.logger.log(`Chat: model=${model}, rag=${ragEnabled}`);
 
     const tools = ragEnabled
       ? { search_knowledge_base: this.getSearchTool(userId) }
       : undefined;
+
+    // Set by whoever runs the API, for all of its users; never taken from a request.
+    const extra = process.env.CHAT_EXTRA_INSTRUCTIONS?.trim();
 
     const result = streamText({
       model: openai(model),
@@ -144,21 +108,21 @@ You have access to a knowledge base of uploaded documents.
 
 RULES:
 1. ALWAYS search the knowledge base first if the user asks for specific information.
-2. If you find relevant information, cite the document name in your answer.
+2. If you find relevant information, cite the document in your answer: its file name in parentheses, as plain text.
 3. If the answer is not in the documents, rely on your general knowledge but mention that you couldn't find it in the docs.
-4. Be concise and professional.`,
+4. Be concise and professional.
+5. Never guess a person's gender from their name. Use their name or "they", unless a document or these instructions give their pronouns.${extra ? `\n\nADDITIONAL INSTRUCTIONS:\n${extra}` : ''}`,
       // The SDK stops after one step by default, which ends the stream right after a tool call.
       // Allowing a few steps lets the model read the search results and write the answer.
-      ...(tools && { tools, stopWhen: stepCountIs(3) }),
+      ...(tools && {
+        tools,
+        stopWhen: stepCountIs(MAX_STEPS),
+        // A model that keeps rewording its search would use every step and answer nothing.
+        prepareStep: ({ stepNumber }) =>
+          stepNumber === MAX_STEPS - 1 ? { toolChoice: 'none' } : {},
+      }),
     });
 
     return result;
   }
-}
-
-function originalName(metadata: Prisma.JsonValue): string | undefined {
-  if (typeof metadata !== 'object' || metadata === null) return undefined;
-  if (Array.isArray(metadata)) return undefined;
-  const name = metadata.originalName;
-  return typeof name === 'string' ? name : undefined;
 }

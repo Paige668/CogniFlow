@@ -12,6 +12,7 @@ import { PrismaService } from '../src/prisma.service';
 import { EmbeddingService } from '../src/embedding.service';
 import { FeatureFlagsService } from '../src/feature-flags.service';
 import { AgentService } from '../src/documents/agent.service';
+import { PgvectorChunkSearch } from '../src/documents/pgvector-chunk-search';
 import { DocumentsService } from '../src/documents/documents.service';
 import { connectToSeparateDatabase } from './separate-database';
 
@@ -71,7 +72,11 @@ describe('chunk search on PostgreSQL', () => {
     const embeddings = {
       embed: () => Promise.resolve(QUERY),
     } as unknown as EmbeddingService;
-    agent = new AgentService(prisma, embeddings, new FeatureFlagsService());
+    agent = new AgentService(
+      new PgvectorChunkSearch(prisma),
+      embeddings,
+      new FeatureFlagsService(),
+    );
     // remove() only uses the database; the queue is for uploads.
     documents = new DocumentsService(prisma, {} as Queue);
   });
@@ -110,14 +115,16 @@ describe('chunk search on PostgreSQL', () => {
     expect(await agent.searchKnowledgeBase('user_c', 'anything')).toEqual([]);
   });
 
-  it('drops chunks at or below the similarity cut-off', async () => {
+  it('returns the 3 most similar chunks, best first, however weak they are', async () => {
     await addDocument('user_a', [
+      vector(0, 1),
+      vector(0.28, 0.96),
+      vector(-1, 0),
       vector(0.6, 0.8),
-      vector(0.4, Math.sqrt(0.84)),
     ]);
 
-    const results = await agent.searchKnowledgeBase('user_a', 'anything', 0.5);
-    expect(results.map((r) => r.chunk)).toEqual([0]);
+    const results = await agent.searchKnowledgeBase('user_a', 'anything');
+    expect(results.map((r) => r.chunk)).toEqual([3, 1, 0]);
   });
 
   it("deletes a document's chunks with it, and leaves other documents' chunks", async () => {
