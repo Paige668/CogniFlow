@@ -147,13 +147,17 @@ A wrong `SEARCH_BACKEND` or a missing Azure setting stops the API at startup. To
 
 An [MCP](https://modelcontextprotocol.io) server gives an AI app two read-only tools: `search_documents` (the same search the chat uses, up to 3 passages) and `list_documents` (file names and status). The app's own model reads the passages and writes the answer.
 
+**Claude Code searches the documents through the server and answers from them:**
+
+![Claude Code: asked for the launch date and fee of instant payouts, it calls search_documents, gets three passages and answers with product-roadmap-2027.pdf as the source](docs/images/mcp-search.png)
+
 The app starts the server as a local process and talks to it over stdin and stdout. PostgreSQL has to be running, with `apps/api/.env` filled in as above; the API, the web app and Redis do not. Build it once:
 
 ```bash
 npm install && cd apps/api && npx prisma generate && npm run build
 ```
 
-Then add it to the app's MCP settings, for example `~/.cursor/mcp.json` for Cursor:
+Then add it to the app's MCP settings, for example `.mcp.json` in the project folder for Claude Code, or `~/.cursor/mcp.json` for Cursor:
 
 ```json
 {
