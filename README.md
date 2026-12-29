@@ -10,6 +10,8 @@ There are two interchangeable backends for reading and searching documents, chos
 | `pgvector` (default) | text files | a BullMQ worker in the API | PostgreSQL + pgvector |
 | `azure` | text files and PDFs | a Python Azure Function, started by Event Grid | Azure AI Search |
 
+An MCP server lets AI apps such as Cursor or Claude search the same documents ([how](#search-the-documents-from-an-ai-app-mcp)).
+
 Built with TypeScript (NestJS 11, Next.js 16, React 19, Vercel AI SDK v6), Python 3.12 (Azure Functions), PostgreSQL + pgvector, Redis + BullMQ, Azure (Blob Storage, Event Grid, Functions, AI Search), OpenAI models and Clerk for sign-in.
 
 **A question about an uploaded PDF, answered with the name of the file:**
@@ -141,6 +143,36 @@ The resources it creates, as the Azure portal lists them:
 
 A wrong `SEARCH_BACKEND` or a missing Azure setting stops the API at startup. To delete everything again: `az group delete --name rg-cogniflow`.
 
+### Search the documents from an AI app (MCP)
+
+An [MCP](https://modelcontextprotocol.io) server gives an AI app two read-only tools: `search_documents` (the same search the chat uses, up to 3 passages) and `list_documents` (file names and status). The app's own model reads the passages and writes the answer.
+
+**Claude Code searches the documents through the server and answers from them:**
+
+![Claude Code: asked for the launch date and fee of instant payouts, it calls search_documents, gets three passages and answers with product-roadmap-2027.pdf as the source](docs/images/mcp-search.png)
+
+The app starts the server as a local process and talks to it over stdin and stdout. PostgreSQL has to be running, with `apps/api/.env` filled in as above; the API, the web app and Redis do not. Build it once:
+
+```bash
+npm install && cd apps/api && npx prisma generate && npm run build
+```
+
+Then add it to the app's MCP settings, for example `.mcp.json` in the project folder for Claude Code, or `~/.cursor/mcp.json` for Cursor:
+
+```json
+{
+  "mcpServers": {
+    "cogniflow": {
+      "command": "node",
+      "args": ["/absolute/path/to/CogniFlow/apps/api/dist/mcp/main.js"],
+      "env": { "COGNIFLOW_USER_ID": "user_..." }
+    }
+  }
+}
+```
+
+`COGNIFLOW_USER_ID` is the Clerk user ID whose documents may be read (Clerk dashboard → Users). It is fixed at startup and is not an input of either tool, so the model cannot ask for another user's documents. To search in Azure, add `"SEARCH_BACKEND": "azure"` to `env`.
+
 ---
 
 ## API
@@ -187,8 +219,8 @@ Flags and metrics live in process memory: they reset on restart and are not shar
 ## Tests
 
 ```bash
-cd apps/api && npx jest             # 84 unit and HTTP-level tests; no network
-cd apps/api && npm run test:int     # 4 tests on a real PostgreSQL with pgvector (needs Docker)
+cd apps/api && npx jest             # 93 unit and HTTP-level tests; no network
+cd apps/api && npm run test:int     # 6 tests on a real PostgreSQL with pgvector (needs Docker)
 cd apps/doc-functions && .venv/bin/python -m pytest   # 33 tests of the function
 ```
 
@@ -198,6 +230,7 @@ What they cover, beyond the normal paths:
 - **Failures:** which errors are retried and which are not; a `502` before any answer text and a dropped connection after it; a result file that never arrives; a document deleted while the function works on it.
 - **The agent:** a model that keeps searching still ends with an answer (with a mock model).
 - **Configuration:** the real modules are built for each `SEARCH_BACKEND`. This was added after a bug that every unit test had missed: search used Azure while uploads still went to pgvector.
+- **The MCP server:** a real MCP client starts it as a process, searches as one of two users and gets only that user's text; any log line on stdout, which would break the protocol, fails the test.
 - **The function:** PDFs with text, scans, damaged and encrypted files, wrong file types, and a second run that leaves no old chunks behind.
 
 ---
@@ -270,6 +303,7 @@ npm run eval:answers -- my-run               # answers with and without the old 
 - **No approximate vector index.** Search compares the query with every chunk of the caller, which is exact but slows down as documents grow. An approximate index (e.g. HNSW) would apply the owner filter to the candidates it returns, so `LIMIT 3` could come back with fewer results; that would need re-checking.
 - **Very large documents.** In pgvector mode, the worker inserts all chunks of a document in one statement with 7 parameters each, and Prisma allows at most 32,767 parameters per statement, so a document over about 4,680 chunks (about 2.8 million characters) would fail, as would an embedding request over the provider's per-request token limit. Uploads are not size-limited.
 - **File types.** The pgvector backend reads text files only: for a PDF it stores a placeholder sentence. The Azure backend reads text files and PDFs that contain text; a scanned PDF ends as `FAILED` with the reason, because there is no OCR. Word files are not supported by either.
+- **The MCP server is for local use.** It has no sign-in: it trusts `COGNIFLOW_USER_ID`, and whoever starts it already holds the database password. Offering it over the network would need OAuth. The answers written by the AI app's model are not covered by the eval.
 - **Azure keys, not identities.** The API and the function use connection strings and keys. Managed identities would be the better choice for production.
 - **Citations are not enforced.** The system prompt asks the model to name the documents it used; nothing checks that it does.
 - **Background job gaps.** The document is saved before its job is queued, so if queuing fails it stays `PENDING`. A pgvector job that stalls because the worker crashed also leaves it `PENDING`; an Azure document without a result fails after about 5 minutes. A `FAILED` document has to be deleted and uploaded again.
@@ -287,6 +321,7 @@ apps/
     src/documents/     upload, worker, agent, chat endpoint
       chunk-search.ts  what every search backend must do
       pgvector-chunk-search.ts  azure-chunk-search.ts  azure-documents.ts
+    src/mcp/           MCP server: search and list documents from an AI app
   doc-functions/       Azure Function in Python
     function_app.py    the trigger and the result file
     doc_ingest/        extract, chunk, embed, index
